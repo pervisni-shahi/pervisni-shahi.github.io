@@ -365,6 +365,21 @@ body.an-mode .an-side{display:flex;animation:fadeup .4s ease both}
 .ai-help{font-size:.78rem;line-height:1.4;margin-top:6px}
 @media(max-width:620px){#an-panel{max-width:100%}.an-side{flex:1 1 100%}}
 
+#board{position:relative}
+.an-arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7;overflow:visible}
+.an-alts{font-size:.85rem;margin-top:6px;font-variant-numeric:tabular-nums}
+.an-alts div{padding:1px 0}
+#an-best-btn.on{background:var(--accent);color:var(--bg)}
+.gm-list{max-height:55vh;overflow-y:auto;text-align:left;font-size:.88rem}
+.gm-row{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
+.gm-row .gm-i{flex:1;min-width:0}
+.gm-row .gm-i small{display:block;color:var(--ink-2)}
+.gm-row .rep-btn{padding:4px 9px;min-width:0}
+.gm-w{color:var(--good);font-weight:600}.gm-l{color:var(--danger);font-weight:600}
+.lb-row{display:grid;grid-template-columns:34px 1fr auto;gap:8px;padding:7px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.lb-row.me{background:rgba(127,127,127,.15);font-weight:700}
+.lb-row small{color:var(--ink-2)}
+.bk-note{font-size:.76rem;color:var(--ink-2);margin:8px 0}
 @media(max-width:620px){
   body{padding:12px 8px 12px}
   #game{flex-direction:column;align-items:center;gap:12px}
@@ -397,9 +412,12 @@ body.an-mode .an-side{display:flex;animation:fadeup .4s ease both}
     <div class="elo-rank" id="elo-rank">Новачок</div>
     <div class="elo-bar"><i id="elo-fill"></i></div>
     <div class="elo-next" id="elo-next"></div>
+    <div class="elo-next" id="elo-online" hidden></div>
     <label class="field-l" for="menu-nick">Нікнейм</label>
     <input id="menu-nick" class="field" maxlength="16" placeholder="Введіть нікнейм" autocomplete="off">
     <button type="button" class="elo-link" onclick="openHistory()">Історія ігор</button>
+    <button type="button" class="elo-link" onclick="openGames()">Мої партії</button>
+    <button type="button" class="elo-link" id="btn-lb" onclick="openLeaderboard()" hidden>Таблиця лідерів</button>
     <div class="elo-ranks" id="elo-ranks" hidden></div>
   </section>
   <div class="opts">
@@ -460,6 +478,8 @@ body.an-mode .an-side{display:flex;animation:fadeup .4s ease both}
         <div class="an-hd"><span class="an-ico" id="an-ico" style="display:none"></span><b id="an-title">Початкова позиція</b><span class="an-mv" id="an-mv"></span></div>
         <p class="an-eng" id="an-eng"></p>
         <p class="an-ai" id="an-ai"></p>
+        <div class="an-alts" id="an-alts"></div>
+        <button type="button" class="rep-btn" id="an-best-btn" style="display:none;margin-top:8px" onclick="anToggleBest()">Показати кращі ходи</button>
         <button type="button" class="rep-btn" id="an-retry" style="display:none;margin-top:8px" onclick="anRetry()">Повторити коментар ШІ</button>
       </div>
     </div>
@@ -501,7 +521,7 @@ body.an-mode .an-side{display:flex;animation:fadeup .4s ease both}
 </div>
 
 </div>
-<footer class="site-foot">v5.0 Full. © 7-Б Учні 2026</footer>
+<footer class="site-foot">v5.0.1 Full. © 7-Б Учні 2026</footer>
 
 <!-- RESULT overlay -->
 <div id="ov-result" class="ov">
@@ -539,14 +559,12 @@ body.an-mode .an-side{display:flex;animation:fadeup .4s ease both}
     <div class="ov-rule"></div>
     <ul>
       <li>Лише пішні та королі. Пішні стоять на 1-й (білі) та 8-й (чорні) лінії; пішні навпроти королів — на 2-й та 7-й.</li>
-      <li>Пішні ходять і б’ють як у звичайних шахах, включно з ходом на дві клітинки та взяттям на проході.</li>
-      <li>Пішень, що дійшов до кінця дошки, стає ферзем.</li>
-      <li>Мат — перемога. Пат — нічия: якщо в гравця, якому не загрожує шах, немає жодного безпечного ходу, партія закінчується внічию.</li>
-      <li>Попередні ходи: поки суперник думає, можна поставити в чергу скільки завгодно своїх ходів. Фігура, що вже «походила» наперед, може так само забирати фігури суперника. Черга виконується по одному ходу, і якщо хід став неможливим, уся черга скасовується. Скасувати чергу: права кнопка миші, Esc або «Скасувати». Працює проти ШІ й онлайн.</li>
-      <li>ELO: стартовий рейтинг 0. Після кожної партії з ШІ або з людиною онлайн він змінюється залежно від результату, сили суперника та точності ваших ходів, яку рушій перевіряє після гри. Чим слабший ШІ, тим менше ELO дає перемога над ним, а чим сильніший, тим більше (перемога над ботом вашого рівня дає близько +100, над сильнішим більше). Чим вищий ваш рейтинг, тим менше очок дає перемога і тим більше забирає поразка. Швидкі партії дають бонус до виграного ELO: чим коротший час, тим він більший. У грі з ШІ немає підказок і скасування ходу, а вихід із партії зараховується як поразка. Поправки: нічия коротше ~15 ваших ходів дає менший приріст; у перших 10 партіях поразки м’якші на 40%; в онлайні рейтинг суперника враховується не вище за ваш +500, а від 4-ї партії з тим самим суперником за 12 годин приріст зменшується. Рейтинг та історія зберігаються у вашому браузері, суперник бачить ваш рейтинг.</li>
-      <li>Нічия: за згодою, при паті, за правилом 50 ходів, при триразовому повторенні позиції, а також одразу, коли на дошці лишилися самі королі — матеріалу для мату немає. Пропонувати нічию можна не частіше, ніж раз на 10 секунд.</li>
-      <li>Годинник рахує від початку вашого ходу до моменту, коли фігуру переставлено, з точністю до мілісекунди. Хто першим вичерпав час, той програє. Режим «3 хв + 1 с» означає 3 хвилини на партію плюс 1 секунду, що додається після кожного вашого ходу.</li>
-      <li>У грі вдвох на одному пристрої дошка розвертається до того, чий зараз хід.</li>
+      <li>Пішні ходять і б’ють як у звичайних шахах (хід на дві клітинки, взяття на проході). Пішень, що дійшов до кінця дошки, стає ферзем.</li>
+      <li>Мат — перемога. Пат — нічия.</li>
+      <li>Нічия також: за згодою, за правилом 50 ходів, при триразовому повторенні та коли лишилися самі королі.</li>
+      <li>Попередні ходи: поки суперник думає, можна поставити в чергу свої ходи.</li>
+      <li>Хто першим вичерпав час, той програє.</li>
+      <li>ELO змінюється після партії залежно від результату, сили суперника та точності ходів. Вихід або закриття вкладки під час партії — поразка.</li>
     </ul>
     <div class="ov-btns"><button class="ov-btn ov-pri" onclick="this.closest('.ov').classList.remove('on')">Зрозуміло</button></div>
   </div>
@@ -593,10 +611,40 @@ body.an-mode .an-side{display:flex;animation:fadeup .4s ease both}
     <p class="hist-sum" id="hist-sum"></p>
     <svg id="hist-chart" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"></svg>
     <div class="hist-list" id="hist-list"></div>
+    <p class="bk-note">Резервна копія містить рейтинг, історію, збережені партії та доступ до онлайн-рейтингу. Нікому її не передавайте.</p>
+    <div class="ov-btns">
+      <button class="ov-btn" onclick="exportProfile()">Зберегти профіль у файл</button>
+      <button class="ov-btn" onclick="document.getElementById('bk-file').click()">Відновити з файлу</button>
+      <input type="file" id="bk-file" accept="application/json,.json" hidden onchange="importProfile(event)">
+    </div>
     <div class="ov-btns"><button class="ov-btn ov-pri" onclick="closeHistory()">Закрити</button></div>
   </div>
 </div>
 
+<div id="ov-games" class="ov">
+  <div class="ov-box hist-box">
+    <h2 class="ov-title">Мої партії</h2>
+    <div class="gm-list" id="games-list"></div>
+    <div class="ov-btns"><button class="ov-btn ov-pri" onclick="this.closest('.ov').classList.remove('on')">Закрити</button></div>
+  </div>
+</div>
+<div id="ov-lb" class="ov">
+  <div class="ov-box hist-box">
+    <h2 class="ov-title">Таблиця лідерів</h2>
+    <p class="hist-sum">Онлайн-рейтинг, який рахує сервер</p>
+    <div class="gm-list" id="lb-list"></div>
+    <div class="ov-btns"><button class="ov-btn ov-pri" onclick="this.closest('.ov').classList.remove('on')">Закрити</button></div>
+  </div>
+</div>
+<div id="ov-rc" class="ov">
+  <div class="ov-box">
+    <div class="ov-icon">📡</div>
+    <h2 class="ov-title">Зв’язок втрачено</h2>
+    <div class="ov-rule"></div>
+    <p class="ov-msg">Чекаємо на повернення суперника… <b id="rc-time">60</b> с<br>Годинники зупинено.</p>
+    <div class="ov-btns"><button class="ov-btn" onclick="rcFail()">Завершити партію</button></div>
+  </div>
+</div>
 <div id="ov-sur" class="ov">
   <div class="ov-box">
     <div class="ov-icon">🏳</div>
@@ -1018,7 +1066,7 @@ function renderBoard(b, selPos, pmoves, lm, chkColor) {
   updatePreInfo();
 }
 
-function updateUI(){updateEval();
+function updateUI(){liveSync();updateEval();
   const sd=document.getElementById('status');
   const chk=inCheck(board,turn);
   sd.classList.toggle('chk',chk);
@@ -1370,7 +1418,7 @@ function addLog(text,cls=''){
 const AI_DEFAULT_MODEL='gemini-3.5-flash', AI_FALLBACK=['gemini-3.5-flash-lite','gemini-3.1-flash-lite'];
 // URL of your Cloudflare Worker (file ai-proxy-worker.js). Paste it here, e.g. 'https://pawn-ai.yourname.workers.dev'.
 // With it every visitor gets AI comments without any key of their own, and the Gemini key stays secret on the server.
-const AI_PROXY_URL='https://spring-feather-9e85.foxplay1foxplay.workers.dev/';
+const AI_PROXY_URL='https://spring-feather-9e85.foxplay1foxplay.workers.dev';
 const AI_BUILTIN_KEY='';   // for local tests only: a key written here is visible to every visitor of the page
 const MQ={
   brilliant:{sym:'!!',name:'Блискучий хід',col:'#1baca6'},
@@ -1408,8 +1456,9 @@ function closeResultAndReview(){
   document.getElementById('ov-result').classList.remove('on');
   enterReplay();
 }
-function anBuild(){
-  const fr=history.filter(f=>f.from);
+function anBuild(src){
+  src=src||{};
+  const fr=(src.frames||history).filter(f=>f.from);
   const mv=fr.map((f,i)=>{
     const p=f.board[f.from.row][f.from.col], cap=f.board[f.to.row][f.to.col];
     const isCap=!!cap||(p.type==='pawn'&&f.from.col!==f.to.col);
@@ -1419,9 +1468,35 @@ function anBuild(){
       num:(f.turn==='white'?(Math.floor(i/2)+1)+'.':(Math.floor(i/2)+1)+'...')};
   });
   const last=mv.length?mv[mv.length-1]:null;
-  return {gid:gameId,mv,final:snapBoard(board),finalTurn:last?(last.color==='white'?'black':'white'):'white',
-    subj:vsAI?{white:'Ви',black:'Суперник'}:(online&&myColor?{white:myColor==='white'?'Ви':'Суперник',black:myColor==='black'?'Ви':'Суперник'}:{white:'Білі',black:'Чорні'}),
+  return {gid:gameId,mv,final:src.final||snapBoard(board),saveId:src.saveId||(lastSaveGid===gameId?lastSaveId:''),showBest:false,finalTurn:last?(last.color==='white'?'black':'white'):'white',
+    subj:src.subj||(vsAI?{white:'Ви',black:'Суперник'}:(online&&myColor?{white:myColor==='white'?'Ви':'Суперник',black:myColor==='black'?'Ви':'Суперник'}:{white:'Білі',black:'Чорні'})),
     cur:0,pos:0,done:false,aiState:'idle',aiErr:'',dStart:5,ok:0};
+}
+function anMoveTxt(b,f,t){
+  const p=b[f.row][f.col], cap=!!b[t.row][t.col]||(p.type==='pawn'&&f.col!==t.col), pr=p.type==='pawn'&&(t.row===0||t.row===7);
+  return moveText(p,f,t,cap,pr?'queen':null);
+}
+const AN_CLS=['brilliant','great','best','excellent','good','inaccuracy','mistake','blunder','forced'];
+function anPack(an){
+  return an.mv.map(m=>m.cls?[AN_CLS.indexOf(m.cls),Math.round(m.beforeW),Math.round(m.evW),Math.round(m.loss),Math.round(m.gap||0),
+    m.best?[m.best.from.row,m.best.from.col,m.best.to.row,m.best.to.col,m.best.same?1:0]:0,
+    (m.check?1:0)|(m.mate?2:0)|(m.stale?4:0)|(m.sac?8:0),m.ai||'',(m.alts||[]).map(a=>[a.from.row,a.from.col,a.to.row,a.to.col,Math.round(a.sc)])]:0);
+}
+function anUnpack(an,pk){
+  an.mv.forEach((m,i)=>{
+    const p=pk[i]; if(!Array.isArray(p)||!AN_CLS[p[0]]) {m.unk=true;m.cls=null;m.evW=0;m.evWc=0;m.beforeW=0;m.loss=0;m.text='Цей хід не вдалося оцінити.';return}
+    m.cls=AN_CLS[p[0]]; m.beforeW=p[1]; m.evW=p[2]; m.evWc=anClip(p[2]); m.loss=p[3]; m.gap=p[4];
+    if(Array.isArray(p[5])){const f={row:p[5][0],col:p[5][1]},t={row:p[5][2],col:p[5][3]};m.best={from:f,to:t,txt:anMoveTxt(m.board,f,t),same:!!p[5][4]}}
+    m.check=!!(p[6]&1); m.mate=!!(p[6]&2); m.stale=!!(p[6]&4); m.sac=!!(p[6]&8);
+    if(p[7]) m.ai=String(p[7]).slice(0,240);
+    m.alts=(p[8]||[]).map(a=>{const f={row:a[0],col:a[1]},t={row:a[2],col:a[3]};return {from:f,to:t,txt:anMoveTxt(m.board,f,t),sc:a[4]}});
+    m.text=anText(m);
+  });
+  an.cur=an.mv.length; an.done=true; an.fromCache=true;
+}
+function anPersist(an){
+  if(!an||!an.saveId||!an.done) return;
+  try{const a=gamesGet(),r=a.find(x=>x.id===an.saveId); if(r){r.an=anPack(an);gamesPut(a)}}catch(e){}
 }
 const anSgn=m=>m.color==='white'?1:-1;
 const anClip=v=>Math.max(-1500,Math.min(1500,v));
@@ -1463,6 +1538,8 @@ function anEval(m,an,prevW){
   const bCap=!!m.board[bc.to.row][bc.to.col]||(bp.type==='pawn'&&bc.from.col!==bc.to.col);
   const bPromo=bp.type==='pawn'&&(bc.to.row===0||bc.to.row===7);
   m.best={from:bc.from,to:bc.to,txt:moveText(bp,bc.from,bc.to,bCap,bPromo?'queen':null),same:bi===k||sc[bi]===raw&&bc.from.row===m.from.row&&bc.from.col===m.from.col&&bc.to.row===m.to.row&&bc.to.col===m.to.col};
+  const order=sc.map((v,i)=>i).sort((x,y)=>sc[y]-sc[x]).slice(0,3);
+  m.alts=order.map(i=>({from:cands[i].from,to:cands[i].to,txt:anMoveTxt(m.board,cands[i].from,cands[i].to),sc:sg*anClip(sc[i])}));
   // position after the move: check / mate / stalemate / sacrifice
   const opp=m.color==='white'?'black':'white', mo=cands[k].m;
   const nb=applyMove(m.board,m.from,m.to,mo,m.ep,m.promo?'queen':null);
@@ -1583,7 +1660,8 @@ function anFinish(an){
     kk.append(ic,document.createTextNode(MQ[k].name));
     add('as-c',b);
   }
-  try{note(660,'sine',0,.25,.08);note(880,'sine',.1,.3,.08)}catch(e){}
+  try{if(!an.fromCache){note(660,'sine',0,.25,.08);note(880,'sine',.1,.3,.08)}}catch(e){}
+  if(!an.fromCache) anPersist(an);
   anAI(an);
 }
 // ---- AI commentary: ONE request per game. Works for every visitor without their own key:
@@ -1629,6 +1707,7 @@ async function anCallDirect(key,sys,text){
 }
 async function anAI(an){
   if(!an.mv.length) return;
+  if(an.mv.every(m=>m.ai||m.unk)){an.aiState='ok';anCard(an.pos,true);return}
   const key=(AI_BUILTIN_KEY||'').trim();
   if(!AI_PROXY_URL&&!key){an.aiState='off';anCard(an.pos,true);return}
   an.aiState='loading'; anCard(an.pos,true);
@@ -1638,7 +1717,7 @@ async function anAI(an){
   if(AN!==an) return;
   if(arr){
     arr.forEach((t,i)=>{if(an.mv[i]&&typeof t==='string') an.mv[i].ai=t.trim().slice(0,240)});
-    an.aiState='ok';
+    an.aiState='ok'; anPersist(an);
   } else {an.aiState='error';an.aiErr=err}
   anCard(an.pos,true);
 }
@@ -1677,6 +1756,11 @@ function anCard(p,soft){
     }
   }
   document.getElementById('an-retry').style.display=an.aiState==='error'?'':'none';
+  { const bt=document.getElementById('an-best-btn'), al=document.getElementById('an-alts'), has=anHasBest(m); bt.style.display=has?'':'none'; bt.classList.toggle('on',!!an.showBest); bt.textContent=an.showBest?'Сховати кращі ходи':'Показати кращі ходи';
+    al.textContent='';
+    if(has&&an.showBest){const same=(a)=>a.from.row===m.from.row&&a.from.col===m.from.col&&a.to.row===m.to.row&&a.to.col===m.to.col;
+      m.alts.forEach((a,i)=>{const d=document.createElement('div');d.textContent=`${i+1}. ${a.txt}  ${anFmt(a.sc)}${same(a)?' (зіграно)':''}`;al.appendChild(d)});
+      const d=document.createElement('div');d.textContent='Позиція показана до ходу: зелена стрілка — найкращий, червона — зіграний.';d.style.opacity='.7';al.appendChild(d)} }
   if(!soft){card.classList.remove('swap');void card.offsetWidth;card.classList.add('swap')}
 }
 function anEvalUI(){
@@ -1699,6 +1783,22 @@ function anSound(m){
     else if(m.cls==='mistake'||m.cls==='blunder') note(m.cls==='blunder'?140:180,'triangle',.1,.35,.14);
   }catch(e){}
 }
+const anHasBest=m=>!!(m&&m.alts&&m.alts.length&&m.best&&!m.best.same&&m.cls&&!['best','brilliant','great','forced'].includes(m.cls));
+function anToggleBest(){ if(!AN) return; AN.showBest=!AN.showBest; anShow(AN.pos,true) }
+function anArrowSvg(fr,fc,tr,tc,col,w,op){
+  const x1=fc+.5,y1=fr+.5,x2=tc+.5,y2=tr+.5,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,hl=.36,hw=w*1.25;
+  const tx=x2-ux*.06,ty=y2-uy*.06,bx=tx-ux*hl,by=ty-uy*hl,px=-uy,py=ux;
+  return `<g opacity="${op}"><line x1="${x1+ux*.22}" y1="${y1+uy*.22}" x2="${bx}" y2="${by}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/><polygon fill="${col}" points="${tx},${ty} ${bx+px*hw},${by+py*hw} ${bx-px*hw},${by-py*hw}"/></g>`;
+}
+function anArrows(m){
+  const bd=document.getElementById('board'); if(!bd||!m.alts) return;
+  const same=(a,b)=>a.from.row===b.from.row&&a.from.col===b.from.col&&a.to.row===b.to.row&&a.to.col===b.to.col;
+  let t='';
+  m.alts.slice(1).forEach(a=>{if(!same(a,m)) t+=anArrowSvg(a.from.row,a.from.col,a.to.row,a.to.col,'#4b8bbe',.12,.6)});
+  t+=anArrowSvg(m.from.row,m.from.col,m.to.row,m.to.col,'#d9534f',.15,.8);
+  t+=anArrowSvg(m.alts[0].from.row,m.alts[0].from.col,m.alts[0].to.row,m.alts[0].to.col,'#4caf50',.17,.92);
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'); svg.setAttribute('class','an-arrows'); svg.setAttribute('viewBox','0 0 8 8'); svg.innerHTML=t; bd.appendChild(svg);
+}
 function anBadge(m){
   const cell=document.getElementById(`c${m.to.row}${m.to.col}`); if(!cell||!m.cls) return;
   const q=MQ[m.cls];
@@ -1710,10 +1810,12 @@ function anShow(p,quiet){
   const N=an.mv.length, prev=an.pos;
   p=Math.max(0,Math.min(N,p)); an.pos=p; replayIdx=p;
   const b=p<N?an.mv[p].board:an.final, last=p>0?an.mv[p-1]:null, toMove=p<N?an.mv[p].color:an.finalTurn;
-  animPending=!quiet&&p===prev+1&&!!last;
-  renderBoard(b,null,[],last?{from:last.from,to:last.to}:null,inCheck(b,toMove)?toMove:null);
+  const showB=!!(an.showBest&&last&&anHasBest(last));
+  animPending=!quiet&&p===prev+1&&!!last&&!showB;
+  const bb=showB?last.board:b, tm=showB?last.color:toMove;
+  renderBoard(bb,null,[],showB?null:(last?{from:last.from,to:last.to}:null),inCheck(bb,tm)?tm:null);
   animPending=false;
-  if(last&&last.cls) anBadge(last);
+  if(showB) anArrows(last); else if(last&&last.cls) anBadge(last);
   if(!quiet&&last&&p!==prev) anSound(last);
   anCard(p,!!quiet); anEvalUI();
   document.getElementById('an-gcur').style.transform=`translateX(${N?p/N*300:0}px)`;
@@ -1724,11 +1826,12 @@ function anShow(p,quiet){
   const sel=an.els&&an.els[p-1], list=document.getElementById('an-list');
   if(sel&&list){const t=sel.offsetTop-list.offsetTop;if(t<list.scrollTop||t+sel.offsetHeight>list.scrollTop+list.clientHeight) list.scrollTop=Math.max(0,t-list.clientHeight/2)}
 }
-function enterReplay(){
+function enterReplay(pre){
   if(!history.length) return;
   if(!AN||AN.gid!==gameId){
-    AN=anBuild(); anListBuild(AN); document.getElementById('an-prog').classList.remove('done');
-    document.getElementById('an-sum').textContent=''; anProgress(AN); anGraph(AN); anRun(AN);
+    AN=pre||anBuild(); anListBuild(AN); document.getElementById('an-prog').classList.remove('done');
+    document.getElementById('an-sum').textContent=''; anProgress(AN); anGraph(AN);
+    if(AN.fromCache){AN.mv.forEach((m,i)=>anListMark(AN,i));anFinish(AN)} else anRun(AN);
     const svg=document.getElementById('an-graph');
     if(!svg._ok){svg._ok=1;svg.addEventListener('click',e=>{if(!AN)return;const r=svg.getBoundingClientRect();anShow(Math.round((e.clientX-r.left)/r.width*AN.mv.length))})}
   }
@@ -2260,6 +2363,7 @@ function goMenu(){ anClose();
   document.getElementById('menu').style.display='block';
 }
 function showResult(title,msg,icon=''){
+  try{saveGameRecord(title,msg)}catch(e){}
   pre.length=0; sel=null; possible=[]; updatePreInfo();
   document.getElementById('ov-conf').classList.remove('on'); confirmCb=null;
   document.getElementById('res-icon').textContent=icon;
@@ -2324,6 +2428,267 @@ settings.time=tcInfo(settings.time).k;   // old builds stored a number of minute
 const ELO=(()=>{let d={};try{d=JSON.parse(localStorage.getItem('pc41_elo')||'{}')}catch(e){}
   return {elo:Math.max(0,Math.min(3500,+d.elo||0)),hist:Array.isArray(d.hist)?d.hist.slice(-200):[]}})();
 function saveElo(){try{localStorage.setItem('pc41_elo',JSON.stringify(ELO))}catch(e){}}
+
+// ================================================================
+//  v5.1: rating server (client side), reconnect, saved games, share links, backup
+// ================================================================
+const SV_API=AI_PROXY_URL?AI_PROXY_URL.replace(/\/+$/,'')+'/api':'';
+let SV=(()=>{try{const o=JSON.parse(localStorage.getItem('pc_srv')||'null');return o&&typeof o.uid==='string'&&typeof o.secret==='string'?o:null}catch(e){return null}})();
+let svOk=false, onlineSrv=false, curGid='', baseGid='', rmCount=0, lastSaveGid=-1, lastSaveId='', savedGid=-1;
+const myUid=()=>SV?SV.uid:MYUID;
+const myOnlineElo=()=>onlineSrv&&SV?SV.elo:ELO.elo;
+const newGid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+const movesList=()=>history.filter(f=>f.from).map(f=>[f.from.row,f.from.col,f.to.row,f.to.col]);
+const closeOv=id=>document.getElementById(id).classList.remove('on');
+function svSave(){try{SV?localStorage.setItem('pc_srv',JSON.stringify(SV)):localStorage.removeItem('pc_srv')}catch(e){}}
+async function svApi(path,body){
+  const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),15000);
+  try{
+    const r=await fetch(SV_API+path,body?{method:'POST',body:JSON.stringify(body),signal:ctl.signal}:{signal:ctl.signal});   // no custom headers: no CORS preflight
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok) throw Object.assign(new Error(j.error||('HTTP '+r.status)),{status:r.status});
+    return j;
+  } finally{clearTimeout(tm)}
+}
+async function svInit(){
+  if(!SV_API) return;
+  try{await svApi('/ping');svOk=true}catch(e){svOk=false;return}
+  document.getElementById('btn-lb').hidden=false;
+  svRefresh();
+}
+async function svRefresh(){
+  if(!svOk||!SV) return;
+  try{const r=await svApi('/me',{uid:SV.uid,secret:SV.secret,nick:myNickRaw()});SV.elo=r.elo;SV.rank=r.rank;SV.nick=r.nick;svSave();updateEloCard()}
+  catch(e){if(e.status===401){SV=null;svSave();updateEloCard()}}
+}
+async function svEnsure(){
+  if(!svOk) return null; if(SV) return SV;
+  const nick=myNickRaw(); if(!nick) return null;
+  const r=await svApi('/register',{nick,seed:ELO.elo});
+  SV={uid:r.uid,secret:r.secret,nick,elo:r.elo}; svSave(); updateEloCard(); return SV;
+}
+function svStartGame(){   // both players tell the server about the game; the server answers with the real ratings
+  onlineSrv=false;
+  if(!svOk||!SV||!oppUid||!oppSv||!curGid) return;
+  const g0=curGid;
+  svApi('/start',{uid:SV.uid,secret:SV.secret,gid:g0,opp:oppUid,color:myColor,tc:gameTc,tcp:tcInfo(gameTc).p}).then(r=>{
+    if(g0!==curGid||!online) return;
+    onlineSrv=true; SV.elo=r.myElo; oppElo=r.oppElo; svSave(); updateNickLabels(); updateEloCard();
+  }).catch(()=>{});
+}
+function svReportResult(ctx,outcome,title,box){
+  const how=['Здача','Суперник вийшов'].includes(title)?'resign':title==='Час вичерпано'?'flag':outcome==='draw'?'draw':'mate';
+  const body={uid:SV.uid,secret:SV.secret,gid:ctx.gid,result:outcome,how,moves:ownMoves(ctx.color),plies:history.filter(f=>f.from).length};
+  const put=t=>{box.textContent='';const sp=document.createElement('span');sp.className='re-main';sp.textContent=t;box.appendChild(sp)};
+  put('Онлайн-рейтинг: надсилаємо результат…');
+  const done=r=>{
+    if(typeof r.elo==='number'){SV.elo=r.elo;svSave();updateEloCard();updateNickLabels()}
+    if(r.state==='done'){
+      put(`Онлайн ELO ${r.elo} (${r.delta>0?'+':''}${r.delta})`);
+      if(r.note){const n=document.createElement('span');n.className='re-note';n.textContent=r.note;box.appendChild(n)}
+      svRefresh();
+    }
+    else if(r.state==='disputed') put('Результат не збігся з даними суперника: рейтинг не змінено.');
+    else if(r.state==='ignored') put('Результат не підтверджено суперником: рейтинг не змінено.');
+    else put('Очікуємо підтвердження суперника: рейтинг оновиться трохи пізніше.');
+  };
+  let tries=0;
+  const go=()=>svApi(tries?'/result':'/report',body).then(r=>{if(r.state==='pending'&&++tries<8){setTimeout(go,2500);return}done(r)}).catch(()=>put('Сервер рейтингу недоступний: результат не враховано.'));
+  go();
+}
+function svLeave(ctx,moves,beacon,plies){   // leaving a game = admitting defeat
+  if(!SV||!ctx.gid) return;
+  const body={uid:SV.uid,secret:SV.secret,gid:ctx.gid,result:'loss',how:'leave',moves,plies:plies!=null?plies:history.filter(f=>f.from).length};
+  try{
+    if(beacon&&navigator.sendBeacon) navigator.sendBeacon(SV_API+'/report',new Blob([JSON.stringify(body)],{type:'text/plain;charset=UTF-8'}));
+    else svApi('/report',body).catch(()=>{});
+  }catch(e){}
+}
+async function openLeaderboard(){
+  const list=document.getElementById('lb-list'); list.textContent='Завантаження…'; document.getElementById('ov-lb').classList.add('on');
+  try{
+    const r=await svApi('/leaderboard'); list.textContent='';
+    if(!r.players.length) list.textContent='Поки що порожньо: зіграйте онлайн-партію.';
+    r.players.forEach((p,i)=>{
+      const row=document.createElement('div'); row.className='lb-row'+(SV&&SV.uid===p.uid?' me':'');
+      const a=document.createElement('span'); a.textContent='№'+(i+1);
+      const b=document.createElement('span'); b.textContent=p.nick; const sm=document.createElement('small'); sm.textContent=` · ${p.games} парт.`; b.appendChild(sm);
+      const c=document.createElement('span'); c.textContent=p.elo;
+      row.append(a,b,c); list.appendChild(row);
+    });
+  }catch(e){list.textContent='Сервер рейтингу недоступний.'}
+}
+
+// ---- reconnect after a connection drop (the page itself is still open)
+const RC_GRACE=60000, RC_TOTAL=150000;
+const rcn={on:false,t0:0,timer:null,total:0,pausedAt:0,joinT:0,applied:false};
+function rcShow(on){document.getElementById('ov-rc').classList.toggle('on',on)}
+function rcBegin(){ if(rcn.on) return; rcn.on=true; rcn.t0=Date.now(); rcn.pausedAt=performance.now(); rcn.applied=false; clearInterval(tickT) }   // clocks stop
+function rcStart(){
+  rcBegin(); rcShow(true); clearInterval(rcn.timer); rcn.timer=setInterval(rcTick,1000); rcTick();
+  if(!isHost) rcJoinTry();
+}
+function rcTick(){
+  if(!rcn.on) return;
+  const left=Math.min(RC_GRACE,RC_TOTAL-rcn.total)-(Date.now()-rcn.t0);
+  if(left<=0){rcFail();return}
+  document.getElementById('rc-time').textContent=Math.ceil(left/1000);
+  if(isHost){ if(peer&&peer.disconnected&&!peer.destroyed){try{peer.reconnect()}catch(e){}} }
+  else if(!(conn&&conn.open)) rcJoinTry();
+}
+function rcJoinTry(){
+  if(!rcn.on||Date.now()-rcn.joinT<2800) return; rcn.joinT=Date.now();
+  const go=()=>{
+    try{
+      const c=peer.connect(PFX+roomCode,{reliable:true});
+      const old=conn; conn=c; hookConn(c); try{old&&old!==c&&old.close()}catch(e){}
+      c.on('open',()=>netSend({t:'resume',g:curGid,u:myUid()}));
+    }catch(e){}
+  };
+  try{
+    if(!peer||peer.destroyed){peer=new Peer();peer.on('open',go);peer.on('error',()=>{})}
+    else if(peer.disconnected){peer.once('open',go);peer.reconnect()}
+    else go();
+  }catch(e){}
+}
+function rcSync(){ netSend({t:'sync',mv:movesList()}) }
+function rcResumeClock(shift){
+  if(shift) turnStart+=performance.now()-rcn.pausedAt;
+  if(!timeCtl) return;
+  clearInterval(tickT);
+  tickT=setInterval(()=>{ if(gameOver){clearInterval(tickT);return} drawClocks(); if(clockLeft(turn)<=0&&(!online||turn===myColor)) timeOut(turn) },40);
+}
+function rcDone(){
+  if(!rcn.on) return;
+  clearInterval(rcn.timer); rcn.total+=Date.now()-rcn.t0; rcn.on=false; rcShow(false);
+  if(!gameOver) rcResumeClock(!rcn.applied);
+  rcn.applied=false; toast('Зв’язок відновлено');
+}
+function rcStop(){ clearInterval(rcn.timer); rcn.on=false; rcShow(false) }
+function rcFail(){
+  if(!rcn.on) return;
+  clearInterval(rcn.timer); rcn.total+=Date.now()-rcn.t0; rcn.on=false; rcShow(false);
+  connLost();
+}
+
+// ---- saved games (the last 30), analysis cache and share links
+const GAMES_KEY='pc_games', GAMES_MAX=30;
+function gamesGet(){try{const a=JSON.parse(localStorage.getItem(GAMES_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function gamesPut(a){
+  a=a.slice(0,GAMES_MAX);
+  for(const n of [GAMES_MAX,15,6]){try{localStorage.setItem(GAMES_KEY,JSON.stringify(a.slice(0,n)));return}catch(e){}}
+}
+function saveGameRecord(title,msg){
+  if(savedGid===gameId) return; savedGid=gameId;
+  const mv=movesList(); if(mv.length<2) return;
+  const w=/Білі перемагають/.test(msg)?'white':/Чорні перемагають/.test(msg)?'black':null;
+  const mode=online?'online':vsAI?'ai':'local', color=online?myColor:vsAI?'white':null;
+  const res=color?(w===null?'D':w===color?'W':'L'):(w===null?'D':w==='white'?'W':'L');
+  const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:Date.now(),mode,color,opp:online?nm(oppNick):vsAI?'ШІ '+settings.elo:'',res,title,tc:gameTc,mv,an:null};
+  const a=gamesGet(); a.unshift(rec); gamesPut(a); lastSaveId=rec.id; lastSaveGid=gameId;
+}
+function framesFromMoves(mv){
+  let b=initBoard(), ep=null; const frames=[];
+  for(const m of mv){
+    const fr=m[0],fc=m[1],tr=m[2],tc=m[3], p=b[fr]&&b[fr][fc]; if(!p) return {ok:false};
+    const mo=legalMoves(b,fr,fc,ep).find(x=>x.row===tr&&x.col===tc); if(!mo) return {ok:false};
+    const promo=p.type==='pawn'&&(tr===0||tr===7), from={row:fr,col:fc}, to={row:tr,col:tc};
+    frames.push({board:snapBoard(b),from,to,turn:p.color,ep:ep||{},check:inCheck(b,p.color)});
+    b=applyMove(b,from,to,mo,ep,promo?'queen':null);
+    ep=mo.kind==='double'?{row:fr+(p.color==='white'?-1:1),col:fc}:null;
+  }
+  return {ok:true,frames,final:b};
+}
+function openSaved(rec){
+  const r=framesFromMoves(rec.mv); if(!r.ok||!r.frames.length){toast('Партію не вдалося відновити');return}
+  document.querySelectorAll('.ov.on').forEach(o=>o.classList.remove('on'));
+  if(online) leaveOnline();
+  startGame(false); clearInterval(tickT);
+  gameOver=true; vsAI=false; history=r.frames; board=r.final; savedGid=gameId;
+  turn=r.frames[r.frames.length-1].turn==='white'?'black':'white';
+  const on=rec.mode==='online'&&rec.color, me='Ви', op=rec.opp||'Суперник';
+  const subj=rec.mode==='ai'?{white:me,black:'Суперник'}:on?{white:rec.color==='white'?me:'Суперник',black:rec.color==='black'?me:'Суперник'}:{white:'Білі',black:'Чорні'};
+  setLabel('lbl-white',rec.mode==='ai'?me:on?(rec.color==='white'?me:op):'Білі');
+  setLabel('lbl-black',rec.mode==='ai'?op:on?(rec.color==='black'?me:op):'Чорні');
+  const an=anBuild({frames:r.frames,final:snapBoard(r.final),subj,saveId:rec.id==='shared'?'':rec.id});
+  if(Array.isArray(rec.an)&&rec.an.length===an.mv.length) anUnpack(an,rec.an);
+  enterReplay(an);
+}
+function encodeGame(rec){
+  const by=[rec.color==='black'?1:rec.color==='white'?0:2,rec.res==='W'?0:rec.res==='D'?1:rec.res==='L'?2:3];
+  for(const m of rec.mv){const v=((m[0]*8+m[1])<<6)|(m[2]*8+m[3]);by.push(v>>8,v&255)}
+  return btoa(String.fromCharCode(...by)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function decodeGame(t){
+  try{
+    const by=[...atob(t.replace(/-/g,'+').replace(/_/g,'/'))].map(c=>c.charCodeAt(0)), mv=[];
+    for(let i=2;i+1<by.length&&mv.length<400;i+=2){const v=(by[i]<<8)|by[i+1],f=v>>6,to=v&63;mv.push([f>>3,f&7,to>>3,to&7])}
+    return {id:'shared',t:Date.now(),mode:'shared',color:null,opp:'',res:'?',mv,an:null};
+  }catch(e){return null}
+}
+function shareGame(id){
+  const rec=gamesGet().find(x=>x.id===id); if(!rec) return;
+  const url=location.href.split('#')[0]+'#g='+encodeGame(rec);
+  if(navigator.share){navigator.share({title:'Партія в первісні шахи',url}).catch(()=>{})}
+  else{try{navigator.clipboard.writeText(url);toast('Посилання на партію скопійовано')}catch(e){prompt('Скопіюйте посилання:',url)}}
+}
+function delGame(id){ gamesPut(gamesGet().filter(x=>x.id!==id)); openGames() }
+function openGames(){
+  const list=document.getElementById('games-list'); list.textContent=''; const a=gamesGet();
+  if(!a.length) list.textContent='Поки що немає збережених партій. Вони з’являються після кожної зіграної партії.';
+  a.forEach(rec=>{
+    const row=document.createElement('div'); row.className='gm-row';
+    const d=new Date(rec.t), when=d.toLocaleDateString('uk-UA',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});
+    const res=rec.mode==='local'?(rec.res==='W'?'Перемогли білі':rec.res==='L'?'Перемогли чорні':'Нічия'):({W:'Перемога',D:'Нічия',L:'Поразка'}[rec.res]||'');
+    const who=rec.mode==='ai'?'проти '+rec.opp:rec.mode==='online'?'онлайн: '+rec.opp:'гра вдвох';
+    const i=document.createElement('div'); i.className='gm-i';
+    const t=document.createElement('span'); t.textContent=res; t.className=rec.mode!=='local'?(rec.res==='W'?'gm-w':rec.res==='L'?'gm-l':''):'';
+    const sm=document.createElement('small'); sm.textContent=`${when} · ${who} · ${Math.ceil(rec.mv.length/2)} ход.${rec.an?' · проаналізовано':''}`;
+    i.append(t,sm);
+    const mk=(txt,fn,title)=>{const b=document.createElement('button');b.type='button';b.className='rep-btn';b.textContent=txt;b.title=title||txt;b.onclick=fn;return b};
+    row.append(i,mk('Аналіз',()=>openSaved(rec)),mk('🔗',()=>shareGame(rec.id),'Поділитися посиланням'),mk('✕',()=>delGame(rec.id),'Видалити'));
+    list.appendChild(row);
+  });
+  document.getElementById('ov-games').classList.add('on');
+}
+
+// ---- backup of the profile to a file and back
+function exportProfile(){
+  const data={app:'pervisni-chess',v:1,t:Date.now(),elo:ELO,settings,games:gamesGet(),srv:SV,uid:MYUID};
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  a.download='pervisni-shakhy-profile-'+new Date().toISOString().slice(0,10)+'.json'; document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},600); toast('Файл збережено');
+}
+function importProfile(ev){
+  const f=ev.target.files&&ev.target.files[0]; ev.target.value=''; if(!f) return;
+  const rd=new FileReader(); rd.onerror=()=>toast('Не вдалося прочитати файл');
+  rd.onload=()=>{
+    try{
+      const d=JSON.parse(rd.result);
+      if(!d||d.app!=='pervisni-chess'||!d.elo||typeof d.elo.elo!=='number'||!Array.isArray(d.elo.hist)) throw 0;
+      if(!confirm('Замінити поточний профіль (рейтинг, історію, збережені партії) даними з файлу?')) return;
+      const hist=d.elo.hist.slice(-200).filter(x=>x&&typeof x==='object'&&typeof x.after==='number').map(x=>({t:+x.t||0,kind:String(x.kind||''),opp:String(x.opp||'').slice(0,16),uid:String(x.uid||'').slice(0,24),oppElo:+x.oppElo||0,res:['W','D','L'].includes(x.res)?x.res:'L',d:+x.d||0,after:Math.max(0,Math.min(3500,+x.after)),acc:x.acc==null?null:+x.acc,tc:String(x.tc==null?'':x.tc),sp:+x.sp||0,moves:+x.moves||0,how:x.how?String(x.how).slice(0,12):undefined,note:x.note?String(x.note).slice(0,60):undefined}));
+      localStorage.setItem('pc41_elo',JSON.stringify({elo:Math.max(0,Math.min(3500,Math.round(d.elo.elo))),hist}));
+      if(d.settings&&typeof d.settings==='object'){
+        const cur=JSON.parse(localStorage.getItem('pc_set')||'{}'); ['nick','theme','sound','diff','time','elo'].forEach(k=>{if(k in d.settings)cur[k]=d.settings[k]});
+        localStorage.setItem('pc_set',JSON.stringify(cur));
+      }
+      if(Array.isArray(d.games)){
+        const ok=g=>g&&typeof g.id==='string'&&['ai','online','local','shared'].includes(g.mode)&&Array.isArray(g.mv)&&g.mv.every(m=>Array.isArray(m)&&m.length===4&&m.every(n=>Number.isInteger(n)&&n>=0&&n<8));
+        localStorage.setItem(GAMES_KEY,JSON.stringify(d.games.filter(ok).slice(0,GAMES_MAX).map(g=>({id:g.id.slice(0,20),t:+g.t||0,mode:g.mode,color:g.color==='white'||g.color==='black'?g.color:null,opp:String(g.opp||'').slice(0,20),res:['W','D','L'].includes(g.res)?g.res:'D',title:String(g.title||'').slice(0,30),tc:g.tc,mv:g.mv,an:Array.isArray(g.an)&&g.an.length===g.mv.length?g.an:null}))));
+      }
+      if(d.srv&&typeof d.srv.uid==='string'&&typeof d.srv.secret==='string') localStorage.setItem('pc_srv',JSON.stringify({uid:d.srv.uid.slice(0,24),secret:d.srv.secret.slice(0,64),nick:String(d.srv.nick||'').slice(0,16),elo:+d.srv.elo||0}));
+      if(typeof d.uid==='string'&&cleanUid(d.uid)) localStorage.setItem('pc_uid',cleanUid(d.uid));
+      toast('Профіль відновлено'); setTimeout(()=>location.reload(),700);
+    }catch(e){toast('Файл не схожий на резервну копію')}
+  };
+  rd.readAsText(f);
+}
+window.addEventListener('load',()=>{
+  svInit();
+  const h=location.hash;
+  if(h.startsWith('#g=')){const rec=decodeGame(h.slice(3)); if(rec&&rec.mv.length) setTimeout(()=>openSaved(rec),150)}
+});
 const THEMES=[['classic','Шавлія'],['wood','Дерево'],['ice','Крига'],['night','Ніч']];
 function save(){try{localStorage.setItem('pc_set',JSON.stringify(settings))}catch(e){}}
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1600)}
@@ -2545,7 +2910,9 @@ let noSlide=false;
 // ================================================================
 //  v5: online play (PeerJS, peer-to-peer) + chat
 // ================================================================
-let online=false, myColor='white', remoteApply=false, peer=null, conn=null, onTime=0, rm={me:false,opp:false}, joinTimer=null, oppNick='';
+let online=false, myColor='white', remoteApply=false, peer=null, conn=null, onTime=0, rm={me:false,opp:false}, joinTimer=null, oppNick='', oppUid='', oppSv=false, isHost=false, roomCode='';
+const MYUID=(()=>{try{let u=localStorage.getItem('pc_uid');if(!u){u=Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.setItem('pc_uid',u)}return u}catch(e){return ''}})();
+const cleanUid=u=>String(u||'').replace(/[^a-z0-9]/gi,'').slice(0,24);
 const cleanNick=x=>String(x||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,16);
 const nm=n=>n||'Суперник';
 const myNickRaw=()=>cleanNick(settings.nick);
@@ -2557,13 +2924,13 @@ function needNick(){
 function updateNickLabels(){
   if(!online) return;
   const me=nm(myNickRaw())+' (ви)', op=nm(oppNick);
-  setLabel('lbl-white',myColor==='white'?me:op,myColor==='white'?ELO.elo:oppElo);
-  setLabel('lbl-black',myColor==='black'?me:op,myColor==='black'?ELO.elo:oppElo);
+  setLabel('lbl-white',myColor==='white'?me:op,myColor==='white'?myOnlineElo():oppElo);
+  setLabel('lbl-black',myColor==='black'?me:op,myColor==='black'?myOnlineElo():oppElo);
 }
 const PFX='pervisni-chess41-', gid=id=>document.getElementById(id), oppOf=k=>k==='white'?'black':'white';
 function netSend(d){try{if(conn&&conn.open)conn.send(d)}catch(e){}}
 function killPeer(){clearTimeout(joinTimer);try{conn&&conn.close()}catch(e){}try{peer&&peer.destroy()}catch(e){}conn=null;peer=null}
-function openOnline(){if(!needNick())return;gid('on-as').textContent=cleanNick(settings.nick);gid('on-main').style.display='';gid('on-wait').style.display='none';gid('ov-online').classList.add('on')}
+function openOnline(){if(!needNick())return;svEnsure().catch(()=>{});gid('on-as').textContent=cleanNick(settings.nick);gid('on-main').style.display='';gid('on-wait').style.display='none';gid('ov-online').classList.add('on')}
 function closeOnline(){gid('ov-online').classList.remove('on');if(!online)killPeer()}
 function showWait(code,status,share){gid('on-main').style.display='none';gid('on-wait').style.display='';gid('on-code-show').textContent=code||'';gid('on-status').textContent=status;gid('on-share').style.display=share?'':'none'}
 function genCode(){return String(Math.floor(Math.random()*1000)).padStart(3,'0')}
@@ -2575,40 +2942,58 @@ function shareRoom(){
   else{try{navigator.clipboard.writeText(url);toast('Посилання скопійовано')}catch(e){prompt('Скопіюйте посилання:',url)}}
 }
 function hostRoom(){
-  if(!needNick())return; if(!needPeer())return; oppNick=''; oppElo=0; killPeer(); const code=genCode(); onTime=settings.time;
-  peer=new Peer(PFX+code);
+  if(!needNick())return; if(!needPeer())return; oppNick=''; oppUid=''; oppSv=false; oppElo=0; killPeer(); const code=genCode(); onTime=settings.time;
+  isHost=true; roomCode=code; peer=new Peer(PFX+code);
   peer.on('open',()=>showWait(code,'Очікуємо суперника… Надішліть йому код або посилання.',true));
   peer.on('connection',cn=>{
+    if(online&&!gameOver){   // the opponent comes back after a drop: adopt the new connection only after it proves who it is
+      cn.on('data',d=>{
+        if(cn===conn) return;
+        if(d&&d.t==='resume'&&d.g===curGid&&(!oppUid||cleanUid(d.u)===oppUid)){const old=conn; conn=cn; hookConn(cn); try{old&&old.close()}catch(e){} onNetData(d)}
+      });
+      return;
+    }
     if(conn){cn.close();return}
     conn=cn; hookConn();
-    cn.on('open',()=>{netSend({t:'start',time:onTime,nick:myNickRaw(),elo:ELO.elo});myColor='white';online=true;gid('ov-online').classList.remove('on');beginOnline(false)});
+    cn.on('open',()=>{baseGid=newGid();netSend({t:'start',time:onTime,nick:myNickRaw(),elo:ELO.elo,u:myUid(),g:baseGid,s:SV?1:0});myColor='white';online=true;gid('ov-online').classList.remove('on');beginOnline(false)});
   });
-  peer.on('error',e=>{if(e.type==='unavailable-id')hostRoom();else showWait('','Помилка мережі: '+e.type,false)});
+  peer.on('error',e=>{if(online)return;if(e.type==='unavailable-id')hostRoom();else showWait('','Помилка мережі: '+e.type,false)});
 }
 function joinRoom(){
   if(!needPeer())return;
   const code=gid('on-code').value.trim().toUpperCase(); if(code.length<3) return toast('Введіть код із 3 цифр');
-  if(!needNick()) return; oppNick=''; oppElo=0;
+  if(!needNick()) return; oppNick=''; oppUid=''; oppSv=false; oppElo=0;
+  isHost=false; roomCode=code;
   killPeer(); showWait(code,'Підключення…',false);
   peer=new Peer();
   peer.on('open',()=>{
     conn=peer.connect(PFX+code,{reliable:true}); hookConn();
     joinTimer=setTimeout(()=>{if(!online){showWait(code,'Не вдалося підключитися. Перевірте код і спробуйте ще раз.',false);killPeer()}},15000);
   });
-  peer.on('error',e=>showWait(code,e.type==='peer-unavailable'?'Кімнату не знайдено. Перевірте код.':'Помилка мережі: '+e.type,false));
+  peer.on('error',e=>online?0:showWait(code,e.type==='peer-unavailable'?'Кімнату не знайдено. Перевірте код.':'Помилка мережі: '+e.type,false));
 }
-function hookConn(){conn.on('data',onNetData);conn.on('close',onNetClose);conn.on('error',()=>{})}
+function hookConn(c){c=c||conn;c.on('data',onNetData);c.on('close',()=>onNetClose(c));c.on('error',()=>{})}
 
 function onNetData(d){
   if(!d||typeof d!=='object') return;
   const opp=oppOf(myColor);
-  if(d.t==='start'&&!online){clearTimeout(joinTimer);online=true;myColor='black';onTime=tcInfo(d.time).k;oppNick=cleanNick(d.nick);oppElo=Math.max(0,Math.min(3500,+d.elo||0));gid('ov-online').classList.remove('on');beginOnline(false);netSend({t:'nick',n:myNickRaw(),elo:ELO.elo})}
-  else if(d.t==='nick'&&online){oppNick=cleanNick(d.n);oppElo=Math.max(0,Math.min(3500,+d.elo||0));updateNickLabels()}
+  if(d.t==='start'&&!online){clearTimeout(joinTimer);online=true;myColor='black';onTime=tcInfo(d.time).k;oppNick=cleanNick(d.nick);oppUid=cleanUid(d.u);oppSv=!!d.s;baseGid=String(d.g||'').replace(/[^a-z0-9]/gi,'').slice(0,20);oppElo=Math.max(0,Math.min(3500,+d.elo||0));gid('ov-online').classList.remove('on');beginOnline(false);netSend({t:'nick',n:myNickRaw(),elo:ELO.elo,u:myUid(),s:SV?1:0});svStartGame()}
+  else if(d.t==='nick'&&online){oppNick=cleanNick(d.n);if(d.u)oppUid=cleanUid(d.u);oppSv=!!d.s;oppElo=Math.max(0,Math.min(3500,+d.elo||0));updateNickLabels();svStartGame()}
   else if(d.t==='elo'&&online){oppElo=Math.max(0,Math.min(3500,+d.e||0));updateNickLabels()}
   else if(d.t==='mv'&&online&&!gameOver&&turn===opp&&d.f&&d.to&&[d.f.row,d.f.col,d.to.row,d.to.col].every(n=>Number.isInteger(n)&&n>=0&&n<8)){
     const m=legalMoves(board,d.f.row,d.f.col,epTarget).find(x=>x.row===d.to.row&&x.col===d.to.col);
     if(m&&board[d.f.row][d.f.col]?.color===opp){remoteClock=(typeof d.ct==='number')?d.ct:null;remoteApply=true;execMove({row:d.f.row,col:d.f.col},{row:d.to.row,col:d.to.col},m,false);remoteApply=false}
   }
+  else if(d.t==='resume'&&online&&!gameOver){
+    if(d.g!==curGid||(oppUid&&cleanUid(d.u)!==oppUid)){try{conn.close()}catch(e){}return}
+    rcBegin(); if(!d.r){netSend({t:'resume',g:curGid,u:myUid(),r:1})} rcSync();
+  }
+  else if(d.t==='sync'&&online&&!gameOver&&Array.isArray(d.mv)){
+    const mine=movesList().length;
+    for(let i=mine;i<d.mv.length&&i<mine+3;i++){const m=d.mv[i]; if(Array.isArray(m)&&m.length===4){rcn.applied=true;onNetData({t:'mv',f:{row:m[0],col:m[1]},to:{row:m[2],col:m[3]}})}}
+    rcDone();
+  }
+  else if(d.t==='bye'&&online&&!gameOver){oppLeft()}
   else if(d.t==='sur'&&online&&!gameOver){surColor=opp;remoteApply=true;doSurrender();remoteApply=false}
   else if(d.t==='draw'&&online&&!gameOver){
     if(drawOffered&&drawBy===myColor){drawBy=opp;respondDraw(true)}   // both offered = agreed
@@ -2620,8 +3005,15 @@ function onNetData(d){
   else if(d.t==='chat'&&online&&typeof d.m==='string'){chatAdd('op',d.m.slice(0,200));toast(nm(oppNick)+': '+d.m.slice(0,40))}
   else if(d.t==='rm'&&online){rm.opp=true;toast(nm(oppNick)+' хоче реванш');if(rm.me)beginOnline(true)}
 }
-function onNetClose(){
-  if(!online) return;
+function oppLeft(){
+  rcStop();
+  const winner=myColor==='white'?'Білі':'Чорні';
+  toast(nm(oppNick)+' вийшов з гри'); addLog(nm(oppNick)+' вийшов з гри','eg');
+  playSurrender(); gameOver=true; clearInterval(tickT);
+  renderBoard(board,null,[],lastMove,null); updateUI();
+  showResult('Суперник вийшов',`${winner} перемагають!`,'🏳');
+}
+function connLost(){
   toast(nm(oppNick)+' відключився');
   if(!gameOver){
     gameOver=true; clearInterval(tickT); addLog(nm(oppNick)+' відключився','eg');
@@ -2629,8 +3021,17 @@ function onNetClose(){
     showResult('Зв’язок втрачено','Суперник залишив гру.','');
   }
 }
+function onNetClose(c){
+  if(!online) return;
+  if(c&&c!==conn) return;     // an old, already replaced connection
+  if(rcn.on) return;
+  if(gameOver){toast(nm(oppNick)+' відключився');return}
+  if(movesList().length<1||rcn.total>=RC_TOTAL){connLost();return}
+  rcStart();
+}
 function beginOnline(swap){
   if(swap) myColor=oppOf(myColor);
+  rmCount=swap?rmCount+1:0; curGid=baseGid+'-'+rmCount; onlineSrv=false; rcStop(); rcn.total=0;
   rm={me:false,opp:false};
   const old=settings.time; settings.time=onTime; startGame(false); settings.time=old;
   document.body.classList.add('online');   // the board orientation is set by syncFlip() inside startGame
@@ -2640,6 +3041,7 @@ function beginOnline(swap){
   updateNickLabels();
   ensureChat();
   addLog(`Онлайн-партія. Ви граєте ${myColor==='white'?'білими':'чорними'}.`,'eg');
+  if(swap) svStartGame();
 }
 function onlineRematch(){
   if(!conn||!conn.open) return toast('Зв’язок із суперником втрачено');
@@ -2647,11 +3049,11 @@ function onlineRematch(){
   if(rm.opp) beginOnline(true);
 }
 function leaveOnline(){
-  const was=online; online=false; killPeer(); rm={me:false,opp:false};
+  const was=online; online=false; onlineSrv=false; rcStop(); killPeer(); rm={me:false,opp:false};
   if(!was) return;
   document.body.classList.remove('online','flip');
   gid('btn-ws').style.display=''; gid('btn-bs').style.display='';
-  setLabel('lbl-white','Білі'); setLabel('lbl-black','Чорні'); oppNick=''; oppElo=0;
+  setLabel('lbl-white','Білі'); setLabel('lbl-black','Чорні'); oppNick=''; oppUid=''; oppSv=false; oppElo=0;
   const ch=gid('chat'); if(ch){ch.style.display='none';gid('chat-log').innerHTML=''}
 }
 // chat
@@ -2706,6 +3108,7 @@ function updateEloCard(){
   const R=ELO.elo; let i=0; while(i+1<RANKS.length&&R>=RANKS[i+1][0]) i++;
   const lo=RANKS[i][0], nxt=i+1<RANKS.length?RANKS[i+1]:[3200,'вершини'];
   document.getElementById('elo-num').textContent=R;
+  { const eo=document.getElementById('elo-online'); if(eo){ if(SV){eo.hidden=false;eo.textContent='Онлайн-рейтинг: '+Math.round(SV.elo)+(SV.rank?' · місце №'+SV.rank:'')}else eo.hidden=true } }
   document.getElementById('elo-rank').textContent=RANKS[i][1]+(RANKS[i][2]?' · '+RANKS[i][2]:'');
   const lst=document.getElementById('elo-ranks'); lst.textContent='';
   RANKS.forEach((r,k)=>{
@@ -2743,34 +3146,46 @@ function eloDelta(R,O,S,acc,kind,tc,opt){
     const f=Math.max(0,Math.min(1,(opt.moves-4)/11));
     if(f<1){d*=f; notes.push('Коротка нічия: приріст зменшено.')}
   }
-  if(d>0&&opt.rep!=null&&opt.rep<1){d*=opt.rep; notes.push('Часті партії з тим самим суперником: приріст зменшено.')}   // 2) farming
+  if(d>0&&opt.rep!=null&&opt.rep<1){d*=opt.rep; notes.push(opt.repNote||'Часті партії з тим самим суперником: приріст зменшено.')}   // 2) farming
   if(d<0&&opt.newbie){d*=0.6; notes.push('Перші партії: поразка зарахована м’якше.')}   // 3) calibration
   if(R>3000&&d>0) d*=Math.max(0.25,1-(R-3000)/600);
   d=Math.round(d);
   if(S===1&&d<1) d=1;
+  if(S===1&&opt.rep===0) d=0;                              // blocked by the anti-farming rules
   if(S===0&&d>-1) d=-1;
   let bonus=0;                                           // fast games: extra share of what was won
   if(d>0){const p=tcInfo(tc).p; if(p>0){bonus=Math.max(1,Math.round(d*p)); d+=bonus}}
   if(kind==='ai'&&R<1000&&d>150){bonus=Math.max(0,bonus-(d-150)); d=150}   // early game (below 1000 ELO): at most +150 per win, so ratings don't grow too fast
   return {d,bonus,notes};
 }
-function farmFactor(ctx){
-  if(ctx.kind!=='online') return 1;
-  const since=Date.now()-12*3600*1000;
-  const n=ELO.hist.filter(x=>x.kind==='online'&&x.opp===ctx.oppName&&x.t>since).length;
-  return n<3?1:Math.max(0.15,Math.pow(0.6,n-2));
+// anti-farming (v5.0.1): the same opponent (same device id OR same nickname) within 24 h
+const FARM_TAB=[1,1,.5,.3,.15,.05];     // gain multiplier for the 1st, 2nd, 3rd ... game against the same opponent; 7th and later: 0
+const sameOpp=(x,ctx)=>x.kind==='online'&&((ctx.oppUid&&x.uid&&x.uid===ctx.oppUid)||x.opp===ctx.oppName);
+function farmFactor(ctx,outcome,how){
+  if(ctx.kind!=='online') return {f:1,note:''};
+  const since=Date.now()-24*3600*1000, g=ELO.hist.filter(x=>x.t>since&&sameOpp(x,ctx));
+  const n=g.length, nr=g.filter(x=>x.res==='W'&&x.how==='resign').length;
+  let f=n>=FARM_TAB.length?0:FARM_TAB[n], note=f<1?'Часті партії з тим самим суперником: приріст зменшено.':'';
+  if(outcome==='win'&&how==='resign'&&nr>=2){f=0;note='Суперник уже здавався вам кілька разів за добу: перемога без ELO.'}
+  return {f,note};
 }
 function rateCtx(){
-  if(online) return {kind:'online',color:myColor,oppName:nm(oppNick),oppElo:oppElo,tc:gameTc};
+  if(online) return {kind:'online',color:myColor,oppName:nm(oppNick),oppUid:oppUid,oppElo:oppElo,tc:gameTc,srv:onlineSrv&&!!SV,gid:curGid};
   if(vsAI) return {kind:'ai',color:'white',oppName:'ШІ',oppElo:settings.elo,tc:gameTc};
   return null;
 }
 function applyRating(ctx,outcome,acc,extra){
   const R=ELO.elo, S=outcome==='win'?1:outcome==='draw'?.5:0;
-  const dd=eloDelta(R,ctx.oppElo,S,acc,ctx.kind,ctx.tc,{moves:extra&&extra.moves,newbie:ELO.hist.length<10,rep:farmFactor(ctx)});
+  const how=extra&&extra.how, ff=farmFactor(ctx,outcome,how);
+  let rep=ff.f, repNote=ff.note;
+  if(outcome==='win'&&how==='resign'&&ctx.kind==='online'){          // a win by resignation / leaving / flag in a short game is worth little
+    const rf=Math.max(0,Math.min(1,((extra.moves||0)-5)/10));
+    if(rf<1&&rf<=ff.f){rep=ff.f*rf;repNote='Рання здача суперника: приріст зменшено.'+(rf===0?' ELO не нараховано.':'')}
+  }
+  const dd=eloDelta(R,ctx.oppElo,S,acc,ctx.kind,ctx.tc,{moves:extra&&extra.moves,newbie:ELO.hist.length<10,rep,repNote});
   const after=Math.max(0,Math.min(3500,R+dd.d));
   ELO.elo=after;
-  ELO.hist.push(Object.assign({t:Date.now(),kind:ctx.kind,opp:ctx.oppName,oppElo:ctx.oppElo,res:outcome==='win'?'W':outcome==='draw'?'D':'L',d:after-R,after,acc:acc==null?null:Math.round(acc*100),tc:ctx.tc,sp:dd.bonus},extra||{}));
+  ELO.hist.push(Object.assign({t:Date.now(),kind:ctx.kind,opp:ctx.oppName,uid:ctx.oppUid||'',oppElo:ctx.oppElo,res:outcome==='win'?'W':outcome==='draw'?'D':'L',d:after-R,after,acc:acc==null?null:Math.round(acc*100),tc:ctx.tc,sp:dd.bonus},extra||{}));
   if(ELO.hist.length>200) ELO.hist.splice(0,ELO.hist.length-200);
   saveElo(); updateEloCard();
   if(online){updateNickLabels(); if(conn&&conn.open) netSend({t:'elo',e:after})}
@@ -2778,12 +3193,47 @@ function applyRating(ctx,outcome,acc,extra){
   return {before:R,after,delta:after-R,bonus:dd.bonus,notes:dd.notes};
 }
 function ownMoves(color){return history.filter(f=>f.from&&f.turn===color).length}
+// ---- closing / reloading the tab in the middle of a rated game counts as a loss
+const LIVE_KEY='pc_live', TAB_ID=Math.random().toString(36).slice(2);
+function liveGet(){try{return JSON.parse(localStorage.getItem(LIVE_KEY)||'null')}catch(e){return null}}
+function liveClear(){try{const p=liveGet();if(p&&p.tab===TAB_ID)localStorage.removeItem(LIVE_KEY)}catch(e){}}
+function liveActive(){const ctx=rateCtx();return !!ctx&&!gameOver&&!assisted&&ratedId!==gameId&&ownMoves(ctx.color)>=3}
+function liveSync(){   // remembers the running game (and a heartbeat) so that even a crash is noticed later
+  try{
+    if(!liveActive()){liveClear();return}
+    const ctx=rateCtx();
+    localStorage.setItem(LIVE_KEY,JSON.stringify({tab:TAB_ID,gid:gameId,ctx,moves:ownMoves(ctx.color),plies:history.filter(f=>f.from).length,t:Date.now()}));
+  }catch(e){}
+}
+function applyLeave(ctx,moves,late){
+  const r=applyRating(ctx,'loss',0.45,{note:late?'вихід (вкладку закрито)':'вихід',how:'leave',moves});
+  try{toast(`Незавершена партія зарахована як поразка: ELO ${r.delta}`)}catch(e){}
+}
+window.addEventListener('pagehide',()=>{
+  if(!liveActive()) return;
+  const ctx=rateCtx(), mv=ownMoves(ctx.color);
+  ratedId=gameId; liveClear();
+  if(online&&conn&&conn.open) netSend({t:'bye'});
+  if(ctx.srv){svLeave(ctx,mv,true);return}
+  applyLeave(ctx,mv,false);
+});
+window.addEventListener('beforeunload',e=>{ if(liveActive()){e.preventDefault();e.returnValue=''} });
+function liveSweep(){   // a game of a tab that died without pagehide (crash, killed browser): no heartbeat for 2 minutes
+  const p=liveGet();
+  if(!p||p.tab===TAB_ID||Date.now()-p.t<120000) return;
+  try{localStorage.removeItem(LIVE_KEY)}catch(e){}
+  if(p.ctx&&p.ctx.srv) svLeave(p.ctx,p.moves||0,false,p.plies);
+  else if(p.ctx) applyLeave(p.ctx,p.moves||0,true);
+}
+window.addEventListener('load',()=>{liveSweep();setInterval(liveSweep,8000);setInterval(liveSync,5000)});
 function abandonCheck(){
   const ctx=rateCtx(); if(!ctx||assisted||ratedId===gameId) return true;
   if(ownMoves(ctx.color)<3) return true;
   if(!confirm('Вийти з партії? Її буде зараховано як поразку.')) return false;
-  ratedId=gameId;
-  const r=applyRating(ctx,'loss',0.45,{note:'вихід'});
+  ratedId=gameId; liveClear();
+  if(online&&conn&&conn.open) netSend({t:'bye'});          // the opponent gets a (protected) win instead of an unrated game
+  if(ctx.srv){svLeave(ctx,ownMoves(ctx.color),false);toast('Партію зараховано як поразку');return true}
+  const r=applyRating(ctx,'loss',0.45,{note:'вихід',how:'leave'});
   toast(`ELO ${r.delta>0?'+':''}${r.delta}`);
   return true;
 }
@@ -2833,12 +3283,14 @@ function startRating(title,msg){
   ratedId=gameId;
   const winner=/Білі перемагають/.test(msg)?'white':/Чорні перемагають/.test(msg)?'black':null;
   const outcome=winner===null?'draw':winner===ctx.color?'win':'loss';
+  if(ctx.kind==='online'&&ctx.srv){svReportResult(ctx,outcome,title,box);return}
   const gid_=gameId;
   note('Аналізуємо ваші ходи…');
   analyzeMoves(frames,ctx.color,p=>{if(gid_===gameId&&ratedId===gid_&&!box.dataset.done) note(`Аналізуємо ваші ходи… ${Math.round(p*100)}%`)},res=>{
     const acc=res.n?res.sum/res.n:null;
     const accR=(title==='Здача'&&outcome==='loss')?0.45:acc;   // a surrender costs about as much as a mate
-    const r=applyRating(ctx,outcome,accR,{moves:ownMoves(ctx.color),bl:res.blunders});
+    const how=['Здача','Суперник вийшов','Час вичерпано'].includes(title)?'resign':undefined;
+    const r=applyRating(ctx,outcome,accR,{moves:ownMoves(ctx.color),bl:res.blunders,how});
     if(gid_!==gameId) return;
     box.textContent='';
     const main=document.createElement('span'); main.className='re-main';
