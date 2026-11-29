@@ -366,6 +366,15 @@ body.an-mode .an-side{display:flex;animation:fadeup .4s ease both}
 @media(max-width:620px){#an-panel{max-width:100%}.an-side{flex:1 1 100%}}
 
 #board{position:relative}
+.hist-box{overflow:hidden}
+.hist-box>*{flex:none}
+.hist-box>.hist-list,.hist-box>.gm-list{flex:1 1 auto;min-height:60px;max-height:none;overflow-y:auto}
+.hist-box .ov-btns{margin-top:10px}
+.elo-next#elo-online{font-size:1.1rem;font-weight:600;color:var(--ink)}
+.room-list{max-height:40vh;overflow-y:auto;text-align:left}
+.room-row{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:10px 12px;margin:5px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer;font:inherit;color:inherit}
+.room-row:hover{border-color:var(--accent)}
+.room-row small{color:var(--ink-2)}
 .an-arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7;overflow:visible}
 .an-alts{font-size:.85rem;margin-top:6px;font-variant-numeric:tabular-nums}
 .an-alts div{padding:1px 0}
@@ -521,7 +530,7 @@ body.an-mode .an-side{display:flex;animation:fadeup .4s ease both}
 </div>
 
 </div>
-<footer class="site-foot">v5.0.1 Full. © 7-Б Учні 2026</footer>
+<footer class="site-foot">v5.0.2 Full. © 7-Б Учні 2026</footer>
 
 <!-- RESULT overlay -->
 <div id="ov-result" class="ov">
@@ -579,11 +588,13 @@ body.an-mode .an-side{display:flex;animation:fadeup .4s ease both}
     <div id="on-main">
       <p class="field-note" style="margin-top:0">Ви гратимете як <b id="on-as"></b></p>
       <button class="ov-btn ov-pri" onclick="hostRoom()">Створити кімнату</button>
-      <p class="on-sep">або приєднайтесь за кодом</p>
-      <div class="ov-btns"><input id="on-code" class="on-inp" maxlength="3" inputmode="numeric" pattern="[0-9]*" placeholder="000" autocomplete="off" oninput="this.value=this.value.replace(/\D/g,'')"><button class="ov-btn ov-pri" onclick="joinRoom()">Увійти</button></div>
+      <p class="on-sep">або виберіть відкриту кімнату</p>
+      <div class="room-list" id="room-list">Завантаження…</div>
+      <div class="ov-btns" style="margin-top:8px"><button class="ov-btn ov-sec" onclick="loadRooms()">Оновити список</button></div>
+      <input id="on-code" type="hidden">
     </div>
     <div id="on-wait" style="display:none">
-      <p class="ov-msg" style="margin-bottom:0">Код кімнати</p>
+      <p class="ov-msg" id="on-code-lbl" style="margin-bottom:0">Код кімнати</p>
       <div class="on-code" id="on-code-show">-----</div>
       <p class="ov-msg" id="on-status" style="font-size:.85rem;margin:12px 0">Очікуємо суперника…</p>
       <div class="ov-btns" id="on-share"><button class="ov-btn ov-pri" onclick="shareRoom()">Поділитися посиланням</button></div>
@@ -1756,7 +1767,7 @@ function anCard(p,soft){
     }
   }
   document.getElementById('an-retry').style.display=an.aiState==='error'?'':'none';
-  { const bt=document.getElementById('an-best-btn'), al=document.getElementById('an-alts'), has=anHasBest(m); bt.style.display=has?'':'none'; bt.classList.toggle('on',!!an.showBest); bt.textContent=an.showBest?'Сховати кращі ходи':'Показати кращі ходи';
+  { const bt=document.getElementById('an-best-btn'), al=document.getElementById('an-alts'), has=anHasBest(m); bt.style.display=(has||an.showBest)?'':'none'; bt.classList.toggle('on',!!an.showBest); bt.textContent=an.showBest?'Сховати кращі ходи':'Показати кращі ходи';
     al.textContent='';
     if(has&&an.showBest){const same=(a)=>a.from.row===m.from.row&&a.from.col===m.from.col&&a.to.row===m.to.row&&a.to.col===m.to.col;
       m.alts.forEach((a,i)=>{const d=document.createElement('div');d.textContent=`${i+1}. ${a.txt}  ${anFmt(a.sc)}${same(a)?' (зіграно)':''}`;al.appendChild(d)});
@@ -1809,6 +1820,7 @@ function anShow(p,quiet){
   const an=AN; if(!an) return;
   const N=an.mv.length, prev=an.pos;
   p=Math.max(0,Math.min(N,p)); an.pos=p; replayIdx=p;
+  document.querySelectorAll('.an-arrows').forEach(e=>e.remove());
   const b=p<N?an.mv[p].board:an.final, last=p>0?an.mv[p-1]:null, toMove=p<N?an.mv[p].color:an.finalTurn;
   const showB=!!(an.showBest&&last&&anHasBest(last));
   animPending=!quiet&&p===prev+1&&!!last&&!showB;
@@ -1845,7 +1857,7 @@ function showReplayFrame(){ if(AN&&replayIdx>=0) anShow(AN.pos,true) }
 function replayStep(dir){ if(AN) anShow(AN.pos+dir) }
 function replayGo(idx){ if(AN) anShow(idx<0?AN.mv.length:idx) }
 function anClose(){
-  AN=null; clearInterval(twT);
+  AN=null; clearInterval(twT); document.querySelectorAll('.an-arrows').forEach(e=>e.remove());
   document.body.classList.remove('an-mode');
   const p=document.getElementById('an-panel'); if(p) p.classList.remove('on');
 }
@@ -2160,17 +2172,17 @@ const AI=(()=>{
     {elo:600,  name:'Бачить лише прості взяття',  rnd:.33, noise:320, depth:1},
     {elo:800,  name:'Новачок',                    noise:90, depth:2, ms:220},
     {elo:1000, name:'Знає основи',                noise:60, depth:4, ms:320},
-    {elo:1200, name:'Любитель',                   noise:45, depth:4, ms:380},
-    {elo:1400, name:'Бачить прості тактики',      noise:32, depth:5, ms:430},
-    {elo:1600, name:'Клубний гравець',            noise:24, depth:5, ms:480},
-    {elo:1800, name:'Сильний аматор',             noise:16, depth:6, ms:540},
-    {elo:2000, name:'Кандидат у майстри',         depth:7,  ms:480,  slip:.07,  range:140},
-    {elo:2200, name:'Майстер',                    depth:6,  ms:400,  slip:.105, range:280},
-    {elo:2400, name:'Міжнародний майстер',        depth:7,  ms:500,  slip:.09,  range:250},
-    {elo:2600, name:'Гросмейстер',                depth:8,  ms:580,  slip:.075, range:220},
-    {elo:2800, name:'Супергросмейстер',           depth:9,  ms:650,  slip:.065, range:200},
-    {elo:3000, name:'Шаховий рушій',              depth:10, ms:720,  slip:.055, range:190},
-    {elo:3200, name:'Максимальна сила',           depth:10, ms:800,  slip:.05,  range:180}
+    {elo:1200, name:'Любитель',                   noise:55, depth:4, ms:380},
+    {elo:1400, name:'Бачить прості тактики',      noise:44, depth:5, ms:430},
+    {elo:1600, name:'Клубний гравець',            noise:34, depth:5, ms:480},
+    {elo:1800, name:'Сильний аматор',             noise:24, depth:5, ms:540},
+    {elo:2000, name:'Кандидат у майстри',         depth:6,  ms:480,  slip:.09,  range:170},
+    {elo:2200, name:'Майстер',                    depth:6,  ms:400,  slip:.12,  range:310},
+    {elo:2400, name:'Міжнародний майстер',        depth:6,  ms:500,  slip:.105, range:280},
+    {elo:2600, name:'Гросмейстер',                depth:7,  ms:580,  slip:.09,  range:250},
+    {elo:2800, name:'Супергросмейстер',           depth:8,  ms:650,  slip:.08,  range:230},
+    {elo:3000, name:'Шаховий рушій',              depth:9,  ms:720,  slip:.07,  range:210},
+    {elo:3200, name:'Максимальна сила',           depth:9,  ms:800,  slip:.06,  range:195}
   ];
   let timeScale=1;
   function cfgFor(elo){ return LEVELS[Math.max(0,Math.min(LEVELS.length-1,Math.round(elo/200)-1))] }
@@ -2279,6 +2291,7 @@ const AI=(()=>{
 
 function evalBoard(b){ return AI.evalBlack(b); }   // positive = good for black
 function aiAcceptDraw(){
+  if(ownMoves('white')<12) return false;   // no draws right out of the opening
   const sc=evalBoard(board);
   if(sc<-50)return true; if(sc>100)return false; return Math.random()<0.3;
 }
@@ -2440,6 +2453,29 @@ const myOnlineElo=()=>onlineSrv&&SV?SV.elo:ELO.elo;
 const newGid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 const movesList=()=>history.filter(f=>f.from).map(f=>[f.from.row,f.from.col,f.to.row,f.to.col]);
 const closeOv=id=>document.getElementById(id).classList.remove('on');
+let roomsT=0, roomHb=0;
+async function loadRooms(){
+  const box=document.getElementById('room-list'); if(!box) return;
+  if(!svOk){box.textContent='Сервер кімнат недоступний. Спробуйте пізніше.';return}
+  try{
+    const r=await svApi('/rooms'); box.textContent='';
+    const rooms=r.rooms.filter(x=>!(SV&&x.uid===SV.uid));
+    if(!rooms.length){box.textContent='Відкритих кімнат немає. Створіть свою.';return}
+    rooms.forEach(x=>{
+      const b=document.createElement('button'); b.type='button'; b.className='room-row';
+      const n=document.createElement('span'); n.textContent=x.nick; const sm=document.createElement('small'); sm.textContent=' · '+x.elo; n.appendChild(sm);
+      const t=document.createElement('small'); t.textContent=tcInfo(x.tc).l;
+      b.append(n,t); b.onclick=()=>joinRoom(x.code); box.appendChild(b);
+    });
+  }catch(e){box.textContent='Не вдалося завантажити кімнати.'}
+}
+function svRoomOpen(){
+  if(!svOk||!SV||!roomCode) return;
+  const body={uid:SV.uid,secret:SV.secret,code:roomCode,tc:onTime};
+  svApi('/room',body).catch(e=>{if(e&&e.status===409&&!online)hostRoom()});   // code already taken: pick another one
+  clearInterval(roomHb); roomHb=setInterval(()=>{if(online||!peer){clearInterval(roomHb);return} svApi('/room',body).catch(()=>{})},12000);
+}
+function svRoomClose(){ clearInterval(roomHb); if(svOk&&SV) svApi('/room/close',{uid:SV.uid,secret:SV.secret}).catch(()=>{}) }
 function svSave(){try{SV?localStorage.setItem('pc_srv',JSON.stringify(SV)):localStorage.removeItem('pc_srv')}catch(e){}}
 async function svApi(path,body){
   const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),15000);
@@ -2454,7 +2490,7 @@ async function svInit(){
   if(!SV_API) return;
   try{await svApi('/ping');svOk=true}catch(e){svOk=false;return}
   document.getElementById('btn-lb').hidden=false;
-  svRefresh();
+  if(!SV) svEnsure().catch(()=>{}); else svRefresh();
 }
 async function svRefresh(){
   if(!svOk||!SV) return;
@@ -2463,8 +2499,8 @@ async function svRefresh(){
 }
 async function svEnsure(){
   if(!svOk) return null; if(SV) return SV;
-  const nick=myNickRaw(); if(!nick) return null;
-  const r=await svApi('/register',{nick,seed:ELO.elo});
+  const nick=myNickRaw()||('Гравець'+Math.floor(1000+Math.random()*9000));
+  const r=await svApi('/register',{nick,seed:0});
   SV={uid:r.uid,secret:r.secret,nick,elo:r.elo}; svSave(); updateEloCard(); return SV;
 }
 function svStartGame(){   // both players tell the server about the game; the server answers with the real ratings
@@ -2930,9 +2966,9 @@ function updateNickLabels(){
 const PFX='pervisni-chess41-', gid=id=>document.getElementById(id), oppOf=k=>k==='white'?'black':'white';
 function netSend(d){try{if(conn&&conn.open)conn.send(d)}catch(e){}}
 function killPeer(){clearTimeout(joinTimer);try{conn&&conn.close()}catch(e){}try{peer&&peer.destroy()}catch(e){}conn=null;peer=null}
-function openOnline(){if(!needNick())return;svEnsure().catch(()=>{});gid('on-as').textContent=cleanNick(settings.nick);gid('on-main').style.display='';gid('on-wait').style.display='none';gid('ov-online').classList.add('on')}
-function closeOnline(){gid('ov-online').classList.remove('on');if(!online)killPeer()}
-function showWait(code,status,share){gid('on-main').style.display='none';gid('on-wait').style.display='';gid('on-code-show').textContent=code||'';gid('on-status').textContent=status;gid('on-share').style.display=share?'':'none'}
+function openOnline(){if(!needNick())return;svEnsure().then(()=>svRefresh()).catch(()=>{});gid('on-as').textContent=cleanNick(settings.nick);gid('on-main').style.display='';gid('on-wait').style.display='none';gid('ov-online').classList.add('on');loadRooms();clearInterval(roomsT);roomsT=setInterval(()=>{if(gid('ov-online').classList.contains('on')&&gid('on-main').style.display==='')loadRooms();else clearInterval(roomsT)},8000)}
+function closeOnline(){gid('ov-online').classList.remove('on');clearInterval(roomsT);if(!online){killPeer();svRoomClose()}}
+function showWait(code,status,share){clearInterval(roomsT);gid('on-code-show').style.display=gid('on-code-lbl').style.display=(svOk&&share)?'none':'';gid('on-main').style.display='none';gid('on-wait').style.display='';gid('on-code-show').textContent=code||'';gid('on-status').textContent=status;gid('on-share').style.display=share?'':'none'}
 function genCode(){return String(Math.floor(Math.random()*1000)).padStart(3,'0')}
 function needPeer(){if(typeof Peer==='undefined'){toast('Не вдалося завантажити мережевий модуль');return false}return true}
 function roomUrl(){return location.href.split('#')[0]+'#room='+gid('on-code-show').textContent}
@@ -2944,7 +2980,7 @@ function shareRoom(){
 function hostRoom(){
   if(!needNick())return; if(!needPeer())return; oppNick=''; oppUid=''; oppSv=false; oppElo=0; killPeer(); const code=genCode(); onTime=settings.time;
   isHost=true; roomCode=code; peer=new Peer(PFX+code);
-  peer.on('open',()=>showWait(code,'Очікуємо суперника… Надішліть йому код або посилання.',true));
+  peer.on('open',()=>{showWait(code,svOk?'Кімната створена: суперник побачить її у списку. Очікуємо…':'Очікуємо суперника… Надішліть йому код або посилання.',true);svRoomOpen()});
   peer.on('connection',cn=>{
     if(online&&!gameOver){   // the opponent comes back after a drop: adopt the new connection only after it proves who it is
       cn.on('data',d=>{
@@ -2955,13 +2991,13 @@ function hostRoom(){
     }
     if(conn){cn.close();return}
     conn=cn; hookConn();
-    cn.on('open',()=>{baseGid=newGid();netSend({t:'start',time:onTime,nick:myNickRaw(),elo:ELO.elo,u:myUid(),g:baseGid,s:SV?1:0});myColor='white';online=true;gid('ov-online').classList.remove('on');beginOnline(false)});
+    cn.on('open',()=>{svRoomClose();baseGid=newGid();netSend({t:'start',time:onTime,nick:myNickRaw(),elo:ELO.elo,u:myUid(),g:baseGid,s:SV?1:0});myColor='white';online=true;gid('ov-online').classList.remove('on');beginOnline(false)});
   });
   peer.on('error',e=>{if(online)return;if(e.type==='unavailable-id')hostRoom();else showWait('','Помилка мережі: '+e.type,false)});
 }
-function joinRoom(){
+function joinRoom(c){
   if(!needPeer())return;
-  const code=gid('on-code').value.trim().toUpperCase(); if(code.length<3) return toast('Введіть код із 3 цифр');
+  const code=String(c||gid('on-code').value).trim().toUpperCase(); if(code.length<3) return toast('Кімнату не знайдено');
   if(!needNick()) return; oppNick=''; oppUid=''; oppSv=false; oppElo=0;
   isHost=false; roomCode=code;
   killPeer(); showWait(code,'Підключення…',false);
@@ -3077,15 +3113,10 @@ function ensureChat(){
   }
   p.style.display='';
 }
-window.addEventListener('load',()=>{
-  const i=gid('on-code');
-  i.addEventListener('input',()=>{i.value=i.value.replace(/\D/g,'').slice(0,3)});
-  i.addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});
-});
 // open a shared invite link: …/index.html#room=ABCDE
 window.addEventListener('load',()=>{
   const m=/room=(\d{3})/.exec(location.hash);
-  if(m){gid('on-code').value=m[1]; if(cleanNick(settings.nick)){openOnline();toast('Натисніть «Увійти», щоб приєднатися')} else needNick()}
+  if(m){ if(cleanNick(settings.nick)){openOnline();joinRoom(m[1])} else needNick() }
 });
 
 // ================================================================
@@ -3098,7 +3129,7 @@ function setLabel(id,name,elo){
   if(elo!=null){const t=document.createElement('span');t.className='elo-tag';t.textContent=elo;e.appendChild(t)}
 }
 // [min ELO, rank name, chess title]
-const RANKS=[[0,'Новачок'],[400,'Любитель'],[800,'Гравець'],[1200,'Досвідчений'],[1600,'Кандидат','CM'],[2000,'Майстер','FM'],[2400,'Міжнародний майстер','IM'],[2600,'Гросмейстер','GM'],[2800,'Легенда','GM']];
+const RANKS=[[0,'Новачок'],[400,'Любитель'],[800,'Гравець'],[1200,'Досвідчений'],[1600,'Кандидат','CM'],[2000,'Майстер','FM'],[2400,'Міжнародний майстер','IM'],[2600,'Гросмейстер','GM'],[2800,'Супергросмейстер','GM']];
 function titleOf(R){let t='';for(const r of RANKS) if(R>=r[0]&&r[2]) t=r[2]; return t}
 function toggleRanks(){
   const l=document.getElementById('elo-ranks'), b=document.getElementById('elo-arrow'), open=l.hidden;
@@ -3132,22 +3163,24 @@ const kFactor=R=>14+106*Math.pow(Math.max(0,1-R/3000),2);   // 120 at 0 ... ~14 
 const aiWin=(R,O)=>O>=R?100*Math.min(3.5,Math.pow(2,(O-R)/500)):100*Math.max(0.1,1/(1+Math.pow((R-O)/750,3)));   // slightly weaker bots still pay well, much weaker ones fade to ~10
 function eloDelta(R,O,S,acc,kind,tc,opt){
   opt=opt||{}; const notes=[];
-  if(kind==='online'&&O>R+500) O=R+500;   // the peer reports its own rating: do not trust absurd values
+  if(kind==='online'&&O>R+500) O=R+500;   // the peer's rating is not trusted beyond this
   const E=expScore(R,O), a=acc==null?0.6:acc;
   let d;
-  if(kind==='ai'&&S>E) d=aiWin(R,O)*(S===1?1:0.35)*(0.7+0.6*a);   // gain vs AI: relative to the AI's level; a draw is worth 35%
-  else if(kind==='ai'&&S===0) d=-25*(0.6+0.8*E)*(1.3-0.6*a);   // mate / surrender / flag vs AI: 15..40, usually 20-30
+  // the same system against bots and humans: a win / draw against a stronger opponent pays well, a loss costs 15..40
+  if(S>E) d=aiWin(R,O)*(S===1?1:0.15)*(0.7+0.6*a);        // a draw is worth 15% of a win
+  else if(S===0) d=-25*(0.6+0.8*E)*(1.3-0.6*a);
   else{
     d=kFactor(R)*(S-E)*ELO_MULT;
-    if(d>0) d*=0.7+0.6*a; else d*=1.3-0.6*a;           // accurate play: bigger gains, smaller losses
+    if(d>0) d*=0.7+0.6*a; else d*=1.3-0.6*a;
   }
-  if(d>0) d/=1+R/(kind==='ai'?8000:1500);                       // the higher your rating, the less a win gives (R=1500: half, R=3000: a third)
-  if(d>0&&S===.5&&opt.moves!=null){                       // 1) short draws
-    const f=Math.max(0,Math.min(1,(opt.moves-4)/11));
-    if(f<1){d*=f; notes.push('Коротка нічия: приріст зменшено.')}
+  if(d>0) d/=1+R/8000;
+  if(d>0) d*=1-0.5*Math.max(0,Math.min(1,(R-1000)/1800));   // the closer to the top, the less a win gives (about 45 against an equal opponent at 2800+)
+  if(d>0&&S===.5){
+    if(opt.moves!=null){const f=Math.max(0,Math.min(1,(opt.moves-8)/22)); if(f<1){d*=f; notes.push('Коротка нічия: приріст зменшено.')}}
+    d=Math.min(d,40);
   }
-  if(d>0&&opt.rep!=null&&opt.rep<1){d*=opt.rep; notes.push(opt.repNote||'Часті партії з тим самим суперником: приріст зменшено.')}   // 2) farming
-  if(d<0&&opt.newbie){d*=0.6; notes.push('Перші партії: поразка зарахована м’якше.')}   // 3) calibration
+  if(d>0&&opt.rep!=null&&opt.rep<1){d*=opt.rep; notes.push(opt.repNote||'Часті партії з тим самим суперником: приріст зменшено.')}   // farming
+  if(d<0&&opt.newbie){d*=0.6; notes.push('Перші партії: поразка зарахована м’якше.')}   // calibration
   if(R>3000&&d>0) d*=Math.max(0.25,1-(R-3000)/600);
   d=Math.round(d);
   if(S===1&&d<1) d=1;
@@ -3155,7 +3188,7 @@ function eloDelta(R,O,S,acc,kind,tc,opt){
   if(S===0&&d>-1) d=-1;
   let bonus=0;                                           // fast games: extra share of what was won
   if(d>0){const p=tcInfo(tc).p; if(p>0){bonus=Math.max(1,Math.round(d*p)); d+=bonus}}
-  if(kind==='ai'&&R<1000&&d>150){bonus=Math.max(0,bonus-(d-150)); d=150}   // early game (below 1000 ELO): at most +150 per win, so ratings don't grow too fast
+  if(d>200){bonus=Math.max(0,bonus-(d-200)); d=200}       // absolute maximum per game
   return {d,bonus,notes};
 }
 // anti-farming (v5.0.1): the same opponent (same device id OR same nickname) within 24 h
