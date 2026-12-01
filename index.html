@@ -401,6 +401,44 @@ body.an-mode .an-side{display:flex;animation:fadeup .4s ease both}
   .panel{flex:1 1 100%}
   .log-wrap{max-height:110px}
 }
+/* ---------- hints + admin panel ---------- */
+.cell.hint{animation:hintPop .55s ease both}
+@keyframes hintPop{0%{box-shadow:inset 0 0 0 0 var(--accent)}55%{box-shadow:inset 0 0 0 8px var(--accent)}100%{box-shadow:inset 0 0 0 4px var(--accent)}}
+body.hint-busy #board{animation:hintBusy .9s ease-in-out infinite}
+@keyframes hintBusy{50%{opacity:.8}}
+.adm-box{max-width:380px}
+.adm-hd{font-weight:600;margin:2px 0 10px}
+.adm-opts{display:grid;gap:10px;margin-bottom:12px}
+.adm-opt{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:none;text-align:center;transition:border-color .2s,background .2s,transform .15s}
+.adm-opt:hover{border-color:var(--ink-2)}
+.adm-opt:active{transform:scale(.98)}
+.adm-opt b{font-size:1rem}
+.adm-opt span{font-size:.82rem;color:var(--ink-2)}
+.adm-opt.on{border-color:var(--accent);background:rgba(47,106,134,.12)}
+.adm-err{min-height:1.2em;color:var(--danger);font-size:.85rem;margin:6px 0 12px}
+.adm-note{font-size:.8rem;color:var(--ink-2);margin-bottom:14px}
+.shake{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+/* ---------- winter: snow in the main menu ---------- */
+#snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#menu>*:not(#snow){position:relative;z-index:1}
+#snow i{position:absolute;top:-12px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:var(--o);
+  box-shadow:0 0 0 1px rgba(90,120,150,.28),0 0 5px rgba(255,255,255,.85);animation:snowFall var(--d) linear var(--dl) infinite;will-change:transform}
+@keyframes snowFall{0%{transform:translate3d(0,-5vh,0)}50%{transform:translate3d(var(--sw),55vh,0)}100%{transform:translate3d(calc(var(--sw) * -.6),108vh,0)}}
+@media(prefers-reduced-motion:reduce){#snow{display:none}}
+/* ---------- leaderboard: online + AI rating ---------- */
+.lb-row{grid-template-columns:34px 1fr 60px 60px}
+.lb-row span:nth-child(n+3){text-align:right}
+.lb-head{font-size:.76rem;color:var(--ink-2);font-weight:600;position:sticky;top:0;background:var(--surface)}
+/* ---------- admin switch ---------- */
+.adm-switch{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;margin-bottom:12px;text-align:left}
+.adm-switch input{position:absolute;opacity:0;pointer-events:none}
+.adm-track{flex:0 0 auto;width:42px;height:24px;border-radius:12px;background:var(--line);position:relative;transition:background .25s}
+.adm-track i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.adm-switch input:checked+.adm-track{background:var(--accent)}
+.adm-switch input:checked+.adm-track i{transform:translateX(18px)}
+.adm-switch input:focus-visible+.adm-track{outline:2px solid var(--accent);outline-offset:2px}
+.adm-lbl{font-size:.9rem}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
@@ -412,6 +450,7 @@ body.an-mode .an-side{display:flex;animation:fadeup .4s ease both}
 
 <!-- MENU -->
 <div id="menu">
+  <div id="snow" aria-hidden="true"></div>
   <span class="menu-crest">♟</span>
   <h1 class="menu-title">Первісні шахи</h1>
   <p class="menu-sub">Королі та пішні</p>
@@ -530,7 +569,7 @@ body.an-mode .an-side{display:flex;animation:fadeup .4s ease both}
 </div>
 
 </div>
-<footer class="site-foot">v5.0.2 Full. © 7-Б Учні 2026</footer>
+<footer class="site-foot">v5.1 Full. © 7-Б Учні 2026</footer>
 
 <!-- RESULT overlay -->
 <div id="ov-result" class="ov">
@@ -579,6 +618,36 @@ body.an-mode .an-side{display:flex;animation:fadeup .4s ease both}
   </div>
 </div>
 <div id="toast"></div>
+
+<div id="ov-adm-login" class="ov">
+  <div class="ov-box adm-box">
+    <h2 class="ov-title">Вхід в адмін-панель</h2>
+    <p class="ov-msg" style="margin-bottom:12px">Введіть пароль</p>
+    <input id="adm-pass" class="field" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="Пароль" onkeydown="if(event.key==='Enter')adminLogin()">
+    <p class="adm-err" id="adm-err"></p>
+    <div class="ov-btns">
+      <button class="ov-btn ov-pri" onclick="adminLogin()">Увійти</button>
+      <button class="ov-btn ov-sec" onclick="document.getElementById('ov-adm-login').classList.remove('on')">Скасувати</button>
+    </div>
+  </div>
+</div>
+<div id="ov-admin" class="ov">
+  <div class="ov-box adm-box">
+    <h2 class="ov-title">Адмін-панель</h2>
+    <p class="adm-hd">Глибина підказки</p>
+    <div class="adm-opts">
+      <button type="button" class="adm-opt" data-m="fast" onclick="adminSetHint('fast')"><b>Швидка</b><span>близько секунди, хід хороший</span></button>
+      <button type="button" class="adm-opt" data-m="deep" onclick="adminSetHint('deep')"><b>Глибока</b><span>2–3 секунди, найкращий хід</span></button>
+    </div>
+    <p class="adm-hd">Таблиця лідерів</p>
+    <label class="adm-switch"><input type="checkbox" id="adm-lb" onchange="adminSetLb(this.checked)"><span class="adm-track"><i></i></span><span class="adm-lbl">Показувати мій акаунт у таблиці лідерів</span></label>
+    <p class="adm-note">Підказка викликається кліком на літеру «f» під дошкою або кнопкою «Підказка».</p>
+    <div class="ov-btns">
+      <button class="ov-btn ov-pri" onclick="document.getElementById('ov-admin').classList.remove('on')">Готово</button>
+      <button class="ov-btn ov-sec" onclick="adminLogout()">Вийти</button>
+    </div>
+  </div>
+</div>
 
 <div id="ov-online" class="ov">
   <div class="ov-box">
@@ -642,7 +711,7 @@ body.an-mode .an-side{display:flex;animation:fadeup .4s ease both}
 <div id="ov-lb" class="ov">
   <div class="ov-box hist-box">
     <h2 class="ov-title">Таблиця лідерів</h2>
-    <p class="hist-sum">Онлайн-рейтинг, який рахує сервер</p>
+    <p class="hist-sum">Онлайн: рейтинг, який рахує сервер. З ШІ: рейтинг проти ботів (оновлюється, коли гравець заходить у гру).</p>
     <div class="gm-list" id="lb-list"></div>
     <div class="ov-btns"><button class="ov-btn ov-pri" onclick="this.closest('.ov').classList.remove('on')">Закрити</button></div>
   </div>
@@ -1032,7 +1101,7 @@ function buildBoard(){
   const cr=document.getElementById('cr'),cf=document.getElementById('cf');
   cr.innerHTML=''; cf.innerHTML='';
   for(let r=0;r<8;r++){const s=document.createElement('span');s.textContent=8-r;cr.appendChild(s)}
-  for(let c=0;c<8;c++){const s=document.createElement('span');s.textContent=FILES[c];if(c===5)s.addEventListener('click',secretHint);cf.appendChild(s)}
+  for(let c=0;c<8;c++){const s=document.createElement('span');s.textContent=FILES[c];if(c===5)s.addEventListener('click',secretHint); if(c===6)s.addEventListener('click',adminOpen);cf.appendChild(s)}
   const el=document.getElementById('board'); el.innerHTML='';
   for(let r=0;r<8;r++) for(let c=0;c<8;c++){
     const cell=document.createElement('div');
@@ -1533,10 +1602,10 @@ function anEval(m,an,prevW){
   m.nc=cands.length;
   let sc=null;
   if(k>=0){
-    for(let d=an.dStart;d>=3&&!sc;d--){
-      sc=AI.analyze(m.board,m.color,m.ep,cands,d,d>=4?500:900);
-      if(sc){an.ok++;an.dStart=Math.min(5,d+(an.ok%4===0?1:0))} else an.dStart=Math.max(3,d-1);
-    }
+    // strong search on the best few moves + the played one (deeper than scoring every move at a fixed depth)
+    const ra=AI.analyzePro(m.board,m.color,m.ep,cands,{ms:an.ms||560,played:k,maxDepth:14});
+    if(ra){sc=ra.sc;an.ok++;m.dep=ra.depth}
+    else{ for(let d=4;d>=3&&!sc;d--) sc=AI.analyze(m.board,m.color,m.ep,cands,d,900) }
   }
   const sg=anSgn(m);
   if(!sc){m.unk=true;m.evW=prevW;m.evWc=anClip(prevW);m.beforeW=prevW;m.cls=null;m.loss=0;m.text='Цей хід не вдалося оцінити.';return}
@@ -2165,6 +2234,172 @@ const AI=(()=>{
     return best;
   }
 
+  // ================================================================
+  //  STRONG SEARCH (hints and move analysis): PVS + late-move reductions + history heuristic + check extension
+  //  + repetition awareness (a repeated position is a draw, with a small "contempt" so that the side that is
+  //  not worse avoids repeating) + a 1M-entry transposition table. The bots (LEVELS above) do NOT use it.
+  // ================================================================
+  const T2N=1<<20, T2M=T2N-1;
+  let t2k1=null,t2k2=null,t2d=null,t2f=null,t2s=null,t2m=null;
+  function ensureT2(){
+    if(t2k1) return;
+    t2k1=new Int32Array(T2N); t2k2=new Int32Array(T2N); t2d=new Int8Array(T2N); t2f=new Int8Array(T2N); t2s=new Int32Array(T2N); t2m=new Int32Array(T2N);
+  }
+  const HIST=new Int32Array(2*4096);
+  const PH1=new Int32Array(MAXP+12), PH2=new Int32Array(MAXP+12);
+  let gameRep=new Set(), rootSide=1, cont=0;
+  const repKey=()=>(h1^Math.imul(h2,31))|0;
+  const drawScore=()=>side===rootSide?-cont:cont;
+
+  function psearch(depth,alpha,beta,ply){
+    if(((++nodes)&1023)===0&&performance.now()>deadline) stop=true;
+    if(stop) return 0;
+    PH1[ply]=h1; PH2[ply]=h2;
+    if(ply>0){
+      for(let k=ply-2;k>=0;k-=2) if(PH1[k]===h1&&PH2[k]===h2) return drawScore();
+      if(gameRep.size&&gameRep.has(repKey())) return drawScore();
+    }
+    const ci=side>0?0:1;
+    const inChk=attacked(KS[ci],-side);
+    if(inChk&&ply<MAXP-8) depth++;
+    if(depth<=0) return qsearch(alpha,beta,ply,6);
+    const idx=h1&T2M; let ttm=0;
+    if(t2k1[idx]===h1&&t2k2[idx]===h2){
+      ttm=t2m[idx];
+      if(t2d[idx]>=depth&&ply>0){
+        let v=t2s[idx]; if(v>MATE-200) v-=ply; else if(v<-MATE+200) v+=ply;
+        const fg=t2f[idx];
+        if(fg===1) return v;
+        if(fg===2&&v>=beta) return v;
+        if(fg===3&&v<=alpha) return v;
+      }
+    }
+    if(ply>=MAXP) return evaluate();
+    const n=gen(ply,false), mv=MV[ply], sc=SC[ply], ek=KS[1-ci];
+    for(let i=0;i<n;i++) if(((mv[i]>>6)&63)===ek) return MATE-ply;
+    if(n===0) return inChk?-MATE+ply:0;
+    const hb=side>0?0:4096;
+    for(let i=0;i<n;i++){
+      const m=mv[i];
+      if(m===ttm) sc[i]+=1000000;
+      else if(sc[i]<10000){
+        if(m===KIL[ply]) sc[i]+=8000; else {const h=HIST[hb+(m&4095)]; sc[i]+=h>9000?9000:h}
+      }
+    }
+    let best=-INF, bm=0, searched=0; const a0=alpha;
+    for(let i=0;i<n;i++){
+      let bi=i; for(let j=i+1;j<n;j++) if(sc[j]>sc[bi]) bi=j;
+      if(bi!==i){const tm_=mv[i];mv[i]=mv[bi];mv[bi]=tm_;const ts_=sc[i];sc[i]=sc[bi];sc[bi]=ts_}
+      const m=mv[i], f=m&63, t=(m>>6)&63, fl=m>>12;
+      const quiet=B[t]===0&&fl!==2&&fl!==3;
+      const pc=B[f], isP=pc===1||pc===-1||pc===4||pc===-4;
+      const nearPromo=isP&&(side>0?(t>>3)<=2:(t>>3)>=5);
+      make(m,ply);
+      let v;
+      if(searched===0) v=-psearch(depth-1,-beta,-alpha,ply+1);
+      else{
+        let red=0;
+        if(depth>=3&&searched>=3&&quiet&&!inChk&&!nearPromo) red=searched>=8?2:1;
+        v=-psearch(depth-1-red,-alpha-1,-alpha,ply+1);
+        if(v>alpha&&red>0) v=-psearch(depth-1,-alpha-1,-alpha,ply+1);
+        if(v>alpha&&v<beta) v=-psearch(depth-1,-beta,-alpha,ply+1);
+      }
+      unmake(m,ply);
+      if(stop) return 0;
+      searched++;
+      if(v>best){best=v;bm=m; if(v>alpha){alpha=v; if(alpha>=beta){
+        if(quiet){
+          KIL[ply]=m; const hi=hb+(m&4095); HIST[hi]+=depth*depth;
+          if(HIST[hi]>400000) for(let q=0;q<HIST.length;q++) HIST[q]>>=1;
+        }
+        break
+      }}}
+    }
+    if(best<=-MATE+ply+1&&!inChk) best=0;      // stalemate = draw
+    let sv=best; if(sv>MATE-200) sv+=ply; else if(sv<-MATE+200) sv-=ply;
+    t2k1[idx]=h1; t2k2[idx]=h2; t2d[idx]=depth; t2s[idx]=sv; t2m[idx]=bm;
+    t2f[idx]=best<=a0?3:(best>=beta?2:1);
+    return best;
+  }
+
+  // best move by iterative deepening. opts: {ms, maxDepth, keys:[positions of the game so far]}
+  function choosePro(b,color,epObj,cands,opts){
+    opts=opts||{};
+    const n=cands.length; lastScore=0; lastDepth=0;
+    if(n<=1) return 0;
+    ensureT2(); load(b,color,epObj);
+    gameRep=new Set(opts.keys||[]); rootSide=side; cont=opts.contempt==null?18:opts.contempt;
+    PH1[0]=h1; PH2[0]=h2;
+    const enc=cands.map(c=>encode(c,b));
+    nodes=0; stop=false; KIL.fill(0); HIST.fill(0);
+    const ms=(opts.ms||1000)*timeScale, maxD=opts.maxDepth||40, start=performance.now();
+    deadline=start+ms;
+    let order=[...Array(n).keys()], bestIdx=0, bestScore=-INF;
+    for(let depth=1;depth<=maxD;depth++){
+      let alpha=-INF, curBest=-1, curScore=-INF, done=true; const rs=new Array(n).fill(-INF);
+      for(let k=0;k<n;k++){
+        const i=order[k];
+        make(enc[i],0);
+        let v;
+        if(k===0) v=-psearch(depth-1,-INF,-alpha,1);
+        else{
+          v=-psearch(depth-1,-alpha-1,-alpha,1);
+          if(v>alpha) v=-psearch(depth-1,-INF,-alpha,1);
+        }
+        unmake(enc[i],0);
+        if(stop){done=false;break}
+        rs[i]=v;
+        if(v>curScore){curScore=v;curBest=i; if(v>alpha) alpha=v}
+      }
+      if(!done){ if(depth>1&&curBest>=0&&curScore>=bestScore){bestIdx=curBest;bestScore=curScore} break }
+      bestIdx=curBest; bestScore=curScore; lastDepth=depth;
+      order=[...order].sort((x,y)=>x===bestIdx?-1:y===bestIdx?1:rs[y]-rs[x]);
+      if(Math.abs(bestScore)>MATE-100) break;
+      if(performance.now()-start>ms*0.55) break;
+    }
+    lastScore=bestScore;
+    return bestIdx;
+  }
+
+  // exact scores of the strongest candidates (+ the move that was played) searched as deep as the time allows.
+  // returns {sc:[score or -1e6 for moves that were not searched], depth}  or null if even the shallow pass did not finish
+  function analyzePro(b,color,epObj,cands,opts){
+    opts=opts||{};
+    const n=cands.length; ensureT2(); load(b,color,epObj);
+    gameRep=new Set(); rootSide=side; cont=0; PH1[0]=h1; PH2[0]=h2;
+    const enc=cands.map(c=>encode(c,b));
+    nodes=0; stop=false; KIL.fill(0); HIST.fill(0);
+    const ms=(opts.ms||500)*timeScale, start=performance.now();
+    deadline=start+ms*2.5;
+    // 1) cheap pass over every move
+    const pre=[];
+    for(let i=0;i<n;i++){
+      make(enc[i],0); const v=-psearch(2,-INF,INF,1); unmake(enc[i],0);
+      if(stop) return null;
+      pre.push(v);
+    }
+    const S=[...Array(n).keys()].sort((x,y)=>pre[y]-pre[x]).slice(0,4);
+    if(opts.played!=null&&opts.played>=0&&!S.includes(opts.played)) S.push(opts.played);
+    let sc=pre.map((v,i)=>S.includes(i)?v:-1e6), depthDone=3;
+    deadline=start+ms;
+    // 2) iterative deepening on those moves only (exact, full window)
+    for(let d=4;d<=(opts.maxDepth||14);d++){
+      const cur=pre.map(()=>-1e6); let ok=true;
+      for(const i of S){
+        make(enc[i],0); const v=-psearch(d-1,-INF,INF,1); unmake(enc[i],0);
+        if(stop){ok=false;break}
+        cur[i]=v;
+      }
+      if(!ok) break;
+      sc=cur; depthDone=d;
+      const top=Math.max(...cur);
+      if(Math.abs(top)>MATE-100) break;
+      if(performance.now()-start>ms*0.5) break;
+    }
+    return {sc,depth:depthDone};
+  }
+  function hashOf(b,color,epObj){ load(b,color,epObj); return repKey() }
+
   // 16 strength levels, 200..3200 "ELO" (nominal scale for this kings-and-pawns variant)
   const LEVELS=[
     {elo:200,  name:'Грає майже навмання',        rnd:.72, noise:620, depth:1},
@@ -2285,7 +2520,7 @@ const AI=(()=>{
   }
   function reset(){ tk1.fill(0); tk2.fill(0); td.fill(0); }
   function evalBlack(b){ load(b,'black',null); return evaluate(); }
-  return {choose,analyze,cfgFor,LEVELS,get timeScale(){return timeScale},set timeScale(v){timeScale=v},MATE,reset,evalBlack,get lastScore(){return lastScore},get lastDepth(){return lastDepth},get nodes(){return nodes},
+  return {choose,choosePro,analyzePro,hashOf,analyze,cfgFor,LEVELS,get timeScale(){return timeScale},set timeScale(v){timeScale=v},MATE,reset,evalBlack,get lastScore(){return lastScore},get lastDepth(){return lastDepth},get nodes(){return nodes},
           _load:load,_gen:(ply,caps)=>gen(ply,caps),_MV:MV,_B:B};
 })();
 
@@ -2434,7 +2669,7 @@ const TC_GROUPS=[
 const TC={};
 TC_GROUPS.forEach(([g,items])=>items.forEach(([k,l,b,i,p])=>{TC[k]={k,l,b,i,p,g}}));
 const tcInfo=k=>TC[String(k)]||TC['0'];
-const settings=Object.assign({diff:2,time:'0',theme:'classic',sound:true},(()=>{try{return JSON.parse(localStorage.getItem('pc_set')||'{}')}catch(e){return{}}})());
+const settings=Object.assign({diff:2,time:'0',theme:'classic',sound:true,hintMode:'fast',lbHide:false},(()=>{try{return JSON.parse(localStorage.getItem('pc_set')||'{}')}catch(e){return{}}})());
 if(!(+settings.elo>=200)) settings.elo={1:400,2:1200,3:2600}[settings.diff]||800;
 settings.elo=Math.max(200,Math.min(3200,Math.round(settings.elo/200)*200));
 settings.time=tcInfo(settings.time).k;   // old builds stored a number of minutes
@@ -2494,14 +2729,14 @@ async function svInit(){
 }
 async function svRefresh(){
   if(!svOk||!SV) return;
-  try{const r=await svApi('/me',{uid:SV.uid,secret:SV.secret,nick:myNickRaw()});SV.elo=r.elo;SV.rank=r.rank;SV.nick=r.nick;svSave();updateEloCard()}
+  try{const r=await svApi('/me',{uid:SV.uid,secret:SV.secret,nick:myNickRaw(),ai:ELO.elo,hide:settings.lbHide?1:0});SV.elo=r.elo;SV.rank=r.rank;SV.nick=r.nick;svSave();updateEloCard()}
   catch(e){if(e.status===401){SV=null;svSave();updateEloCard()}}
 }
 async function svEnsure(){
   if(!svOk) return null; if(SV) return SV;
   const nick=myNickRaw()||('Гравець'+Math.floor(1000+Math.random()*9000));
   const r=await svApi('/register',{nick,seed:0});
-  SV={uid:r.uid,secret:r.secret,nick,elo:r.elo}; svSave(); updateEloCard(); return SV;
+  SV={uid:r.uid,secret:r.secret,nick,elo:r.elo}; svSave(); updateEloCard(); setTimeout(svRefresh,300); return SV;
 }
 function svStartGame(){   // both players tell the server about the game; the server answers with the real ratings
   onlineSrv=false;
@@ -2521,7 +2756,8 @@ function svReportResult(ctx,outcome,title,box){
     if(typeof r.elo==='number'){SV.elo=r.elo;svSave();updateEloCard();updateNickLabels()}
     if(r.state==='done'){
       put(`Онлайн ELO ${r.elo} (${r.delta>0?'+':''}${r.delta})`);
-      if(r.note){const n=document.createElement('span');n.className='re-note';n.textContent=r.note;box.appendChild(n)}
+      const nt=r.note||(r.delta===0?'Рейтинг не змінився: нічия між рівними суперниками або спрацювало правило проти накрутки.':'');
+      if(nt){const n=document.createElement('span');n.className='re-note';n.textContent=nt;box.appendChild(n)}
       svRefresh();
     }
     else if(r.state==='disputed') put('Результат не збігся з даними суперника: рейтинг не змінено.');
@@ -2545,12 +2781,16 @@ async function openLeaderboard(){
   try{
     const r=await svApi('/leaderboard'); list.textContent='';
     if(!r.players.length) list.textContent='Поки що порожньо: зіграйте онлайн-партію.';
+    const hd=document.createElement('div'); hd.className='lb-row lb-head';
+    ['№','Гравець','Онлайн','З ШІ'].forEach(t=>{const e=document.createElement('span');e.textContent=t;hd.appendChild(e)});
+    list.appendChild(hd);
     r.players.forEach((p,i)=>{
       const row=document.createElement('div'); row.className='lb-row'+(SV&&SV.uid===p.uid?' me':'');
       const a=document.createElement('span'); a.textContent='№'+(i+1);
       const b=document.createElement('span'); b.textContent=p.nick; const sm=document.createElement('small'); sm.textContent=` · ${p.games} парт.`; b.appendChild(sm);
       const c=document.createElement('span'); c.textContent=p.elo;
-      row.append(a,b,c); list.appendChild(row);
+      const d=document.createElement('span'); d.textContent=p.ai>0?p.ai:'—';
+      row.append(a,b,c,d); list.appendChild(row);
     });
   }catch(e){list.textContent='Сервер рейтингу недоступний.'}
 }
@@ -2792,25 +3032,87 @@ function timeOut(k){ if(online){ if(k!==myColor&&!remoteApply) return; if(k===my
   showResult('Час вичерпано',`${k==='white'?'Чорні':'Білі'} перемагають!`,'');
 }
 // hint
+// ---- hints use the strong search (AI.choosePro): it knows about repeated positions and avoids shuffling when it is not worse.
+// The depth is chosen in the admin panel (click the letter «g» under the board).
+const HINT_MODES={fast:{ms:1000,name:'Швидка'},deep:{ms:2600,name:'Глибока'}};
+let hintBusy=false;
+function hintGameKeys(){
+  return history.filter(f=>f.board&&f.from).map(f=>AI.hashOf(f.board,f.turn,f.ep&&f.ep.row!==undefined?f.ep:null));
+}
+function hintMove(color){
+  const cands=[];
+  for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+    if(board[r][c]?.color!==color) continue;
+    for(const m of legalMoves(board,r,c,epTarget)) cands.push({from:{row:r,col:c},to:{row:m.row,col:m.col},m});
+  }
+  if(!cands.length) return null;
+  if(cands.length===1) return cands[0];
+  const md=HINT_MODES[settings.hintMode]||HINT_MODES.fast;
+  return cands[AI.choosePro(board,color,epTarget,cands,{ms:md.ms,maxDepth:40,keys:hintGameKeys()})];
+}
+function runHint(after){
+  if(hintBusy) return;
+  hintBusy=true;
+  toast(settings.hintMode==='deep'?'Шукаю найкращий хід…':'Рахую підказку…');
+  document.body.classList.add('hint-busy');
+  setTimeout(()=>{          // let the browser paint the "thinking" state first
+    let cd=null; try{cd=hintMove(turn)}catch(e){}
+    hintBusy=false; document.body.classList.remove('hint-busy');
+    if(!cd||gameOver) return;
+    after(cd);
+  },60);
+}
+function paintHint(cd){
+  sel=null; possible=[];
+  renderBoard(board,null,[],lastMove,chkTarget());
+  ['from','to'].forEach(k=>{const el=document.getElementById(`c${cd[k].row}${cd[k].col}`); if(el) el.classList.add('hint')});
+}
 function showHint(){ if(online||vsAI) return;
   if(gameOver||replayIdx>=0||(vsAI&&turn==='black')) return;
   if(!unratedGate('Підказка',showHint)) return;
-  const cd=aiPickMove(turn,{depth:40,ms:600},600); if(!cd) return;
-  assisted=true;
-  sel=null; possible=[];
-  renderBoard(board,null,[],lastMove,chkTarget());
-  document.getElementById(`c${cd.from.row}${cd.from.col}`).classList.add('hint');
-  document.getElementById(`c${cd.to.row}${cd.to.col}`).classList.add('hint');
+  runHint(cd=>{assisted=true;paintHint(cd)});
 }
 // secret: a click on the letter «f» under the board shows the engine's best move (works also against the AI; the game stays rated)
 function secretHint(){
   if(online||gameOver||replayIdx>=0||(vsAI&&turn==='black')) return;
-  const cd=aiPickMove(turn,{depth:40,ms:600},600); if(!cd) return;
-  sel=null; possible=[];
-  renderBoard(board,null,[],lastMove,chkTarget());
-  document.getElementById(`c${cd.from.row}${cd.from.col}`).classList.add('hint');
-  document.getElementById(`c${cd.to.row}${cd.to.col}`).classList.add('hint');
+  runHint(paintHint);
 }
+
+// ---- admin panel: click the letter «g» under the board
+const ADM_PASS='5167';
+function adminOpen(){
+  let ok=false; try{ok=sessionStorage.getItem('pc_adm')==='1'}catch(e){}
+  if(ok){adminShow();return}
+  document.getElementById('adm-pass').value=''; document.getElementById('adm-err').textContent='';
+  document.getElementById('ov-adm-login').classList.add('on');
+  setTimeout(()=>document.getElementById('adm-pass').focus(),60);
+}
+function adminLogin(){
+  const inp=document.getElementById('adm-pass'), box=inp.closest('.ov-box');
+  if(inp.value.trim()===ADM_PASS){
+    try{sessionStorage.setItem('pc_adm','1')}catch(e){}
+    document.getElementById('ov-adm-login').classList.remove('on'); adminShow();
+  } else {
+    document.getElementById('adm-err').textContent='Невірний пароль';
+    box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+    inp.select();
+  }
+}
+function adminMark(){
+  document.querySelectorAll('.adm-opt').forEach(b=>b.classList.toggle('on',b.dataset.m===(settings.hintMode||'fast')));
+  const c=document.getElementById('adm-lb'); if(c) c.checked=!settings.lbHide;
+}
+function adminSetLb(on){
+  settings.lbHide=!on; save();
+  toast(on?'Акаунт показується в таблиці лідерів':'Акаунт приховано з таблиці лідерів');
+  try{svRefresh()}catch(e){}
+}
+function adminShow(){adminMark();document.getElementById('ov-admin').classList.add('on')}
+function adminSetHint(m){
+  settings.hintMode=m==='deep'?'deep':'fast'; save(); adminMark();
+  toast('Підказка: '+HINT_MODES[settings.hintMode].name.toLowerCase());
+}
+function adminLogout(){try{sessionStorage.removeItem('pc_adm')}catch(e){} document.getElementById('ov-admin').classList.remove('on')}
 // init
 window.addEventListener('load',()=>{
   ['white','black'].forEach(k=>{
@@ -3186,6 +3488,7 @@ function eloDelta(R,O,S,acc,kind,tc,opt){
   if(S===1&&d<1) d=1;
   if(S===1&&opt.rep===0) d=0;                              // blocked by the anti-farming rules
   if(S===0&&d>-1) d=-1;
+  if(d===0&&S===.5&&!notes.length) notes.push('Нічия між рівними суперниками: рейтинг не змінюється.');
   let bonus=0;                                           // fast games: extra share of what was won
   if(d>0){const p=tcInfo(tc).p; if(p>0){bonus=Math.max(1,Math.round(d*p)); d+=bonus}}
   if(d>200){bonus=Math.max(0,bonus-(d-200)); d=200}       // absolute maximum per game
@@ -3212,8 +3515,8 @@ function applyRating(ctx,outcome,acc,extra){
   const how=extra&&extra.how, ff=farmFactor(ctx,outcome,how);
   let rep=ff.f, repNote=ff.note;
   if(outcome==='win'&&how==='resign'&&ctx.kind==='online'){          // a win by resignation / leaving / flag in a short game is worth little
-    const rf=Math.max(0,Math.min(1,((extra.moves||0)-5)/10));
-    if(rf<1&&rf<=ff.f){rep=ff.f*rf;repNote='Рання здача суперника: приріст зменшено.'+(rf===0?' ELO не нараховано.':'')}
+    const rf=Math.max(0.25,Math.min(1,((extra.moves||0)-5)/10));
+    if(rf<1&&rf<=ff.f){rep=ff.f*rf;repNote='Рання здача суперника: приріст зменшено.'}
   }
   const dd=eloDelta(R,ctx.oppElo,S,acc,ctx.kind,ctx.tc,{moves:extra&&extra.moves,newbie:ELO.hist.length<10,rep,repNote});
   const after=Math.max(0,Math.min(3500,R+dd.d));
@@ -3223,6 +3526,7 @@ function applyRating(ctx,outcome,acc,extra){
   saveElo(); updateEloCard();
   if(online){updateNickLabels(); if(conn&&conn.open) netSend({t:'elo',e:after})}
   else if(vsAI) setLabel('lbl-white','Ви',after);
+  if(ctx.kind==='ai') setTimeout(()=>{try{svRefresh()}catch(e){}},400);   // the leaderboard shows the rating against bots too
   return {before:R,after,delta:after-R,bonus:dd.bonus,notes:dd.notes};
 }
 function ownMoves(color){return history.filter(f=>f.from&&f.turn===color).length}
@@ -3417,6 +3721,16 @@ function unratedGate(what,fn){
     ()=>{ if(id!==gameId||gameOver||replayIdx>=0) return; assisted=true; fn(); });
   return false;
 }
+
+// winter snow in the main menu (the container lives inside #menu, so it disappears together with it)
+(function(){
+  const box=document.getElementById('snow'); if(!box) return;
+  for(let i=0;i<40;i++){
+    const f=document.createElement('i'), sz=2+Math.random()*5;
+    f.style.cssText=`--x:${(Math.random()*100).toFixed(1)}%;--s:${sz.toFixed(1)}px;--o:${(0.5+Math.random()*0.5).toFixed(2)};--d:${(9+Math.random()*10).toFixed(1)}s;--dl:-${(Math.random()*18).toFixed(1)}s;--sw:${Math.round((Math.random()-.5)*90)}px`;
+    box.appendChild(f);
+  }
+})();
 </script>
 </body>
 </html>
