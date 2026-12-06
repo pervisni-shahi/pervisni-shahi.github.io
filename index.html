@@ -462,6 +462,17 @@ html,body{touch-action:manipulation}
 button,select,input,label,a,.cell,.rep-btn,.gear{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .rep-btn,.btn,.tool,.ov-btn,.gear,.chips button{user-select:none;-webkit-user-select:none}
 @media (pointer:coarse){input,select,textarea,.dd,.field,.on-inp,.chat-row input{font-size:16px!important}}
+/* ---------- v5.1.1: settings only in the main menu corner, accounts ---------- */
+#menu>#btn-settings{position:fixed!important;top:12px;right:12px;z-index:60}
+.acc-box{margin-bottom:14px}
+.acc-info{font-size:.88rem;color:var(--ink-2);margin:0 0 8px}
+.acc-strong{color:var(--ink);font-weight:600;font-size:.95rem}
+.acc-small{font-size:.8rem}
+.acc-btns{margin-top:6px}
+.acc-btns .ov-btn{padding:8px 12px;font-size:.84rem}
+.acc-note{font-size:.84rem;color:var(--ink-2);margin:0 0 12px;text-align:center}
+#acc-form .field{margin-bottom:8px}
+.rec-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:1.12rem;letter-spacing:.05em;padding:14px 10px;border:1px dashed var(--ink-2);border-radius:12px;margin:0 0 16px;user-select:all;-webkit-user-select:all;word-break:break-all;text-align:center}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
@@ -474,6 +485,9 @@ button,select,input,label,a,.cell,.rep-btn,.gear{touch-action:manipulation;-webk
 <!-- MENU -->
 <div id="menu">
   <div id="snow" aria-hidden="true"></div>
+  <button type="button" id="btn-settings" class="gear" aria-label="Налаштування" title="Налаштування" onclick="openSettings()">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.97 4.6a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.2.62.8 1.03 1.56 1.03H21a2 2 0 1 1 0 4h-.09c-.76 0-1.36.41-1.51 1z"/></svg>
+</button>
   <span class="menu-crest">♟</span>
   <h1 class="menu-title">Первісні шахи</h1>
   <p class="menu-sub">Королі та пішні</p>
@@ -642,9 +656,6 @@ button,select,input,label,a,.cell,.rep-btn,.gear{touch-action:manipulation;-webk
 </div>
 <div id="toast"></div>
 
-<button type="button" id="btn-settings" class="gear" aria-label="Налаштування" title="Налаштування" onclick="openSettings()">
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.97 4.6a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.2.62.8 1.03 1.56 1.03H21a2 2 0 1 1 0 4h-.09c-.76 0-1.36.41-1.51 1z"/></svg>
-</button>
 <div id="ov-set" class="ov">
   <div class="ov-box adm-box">
     <h2 class="ov-title">Налаштування</h2>
@@ -653,7 +664,40 @@ button,select,input,label,a,.cell,.rep-btn,.gear{touch-action:manipulation;-webk
       <button type="button" class="adm-opt" data-ui="light" onclick="setUi('light')"><b>Світла</b><span>світлий фон</span></button>
       <button type="button" class="adm-opt" data-ui="dark" onclick="setUi('dark')"><b>Темна</b><span>чорний фон</span></button>
     </div>
+    <p class="adm-hd" style="margin-top:18px">Акаунт</p>
+    <div id="acc-box" class="acc-box"></div>
     <div class="ov-btns"><button class="ov-btn ov-pri" onclick="closeOv('ov-set')">Готово</button></div>
+  </div>
+</div>
+
+<div id="ov-acc" class="ov">
+  <div class="ov-box adm-box">
+    <h2 class="ov-title" id="acc-title">Вхід</h2>
+    <p class="acc-note" id="acc-note"></p>
+    <form id="acc-form" onsubmit="accSubmit(event)">
+      <input id="acc-login" class="field" name="username" autocomplete="username" maxlength="20" placeholder="Логін" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <input id="acc-code" class="field" name="code" autocomplete="off" maxlength="30" placeholder="Код відновлення" autocapitalize="characters" spellcheck="false">
+      <input id="acc-pass" class="field" type="password" name="password" autocomplete="current-password" maxlength="64" placeholder="Пароль">
+      <input id="acc-pass2" class="field" type="password" name="password2" autocomplete="new-password" maxlength="64" placeholder="Повторіть пароль">
+      <p class="adm-err" id="acc-err"></p>
+      <div class="ov-btns">
+        <button type="submit" class="ov-btn ov-pri" id="acc-go">Увійти</button>
+        <button type="button" class="ov-btn ov-sec" onclick="closeOv('ov-acc')">Скасувати</button>
+      </div>
+      <button type="button" class="elo-link" id="acc-alt" onclick="accAlt()"></button>
+    </form>
+  </div>
+</div>
+
+<div id="ov-rec" class="ov">
+  <div class="ov-box adm-box">
+    <h2 class="ov-title">Код відновлення</h2>
+    <p class="acc-note">Збережіть цей код у надійному місці. Якщо ви забудете пароль, це єдиний спосіб повернути акаунт. Код показується лише раз.</p>
+    <div class="rec-code" id="rec-code"></div>
+    <div class="ov-btns">
+      <button class="ov-btn ov-sec" onclick="recCopy()">Копіювати</button>
+      <button class="ov-btn ov-pri" onclick="closeOv('ov-rec')">Я зберіг(ла) код</button>
+    </div>
   </div>
 </div>
 
@@ -729,9 +773,8 @@ button,select,input,label,a,.cell,.rep-btn,.gear{touch-action:manipulation;-webk
     <p class="hist-sum" id="hist-sum"></p>
     <svg id="hist-chart" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"></svg>
     <div class="hist-list" id="hist-list"></div>
-    <p class="bk-note">Резервна копія містить рейтинг, історію, збережені партії та доступ до онлайн-рейтингу. Нікому її не передавайте.</p>
+    <p class="bk-note">Профіль можна відновити з раніше збереженого файлу. Файл містить рейтинг, історію, збережені партії та доступ до онлайн-рейтингу.</p>
     <div class="ov-btns">
-      <button class="ov-btn" onclick="exportProfile()">Зберегти профіль у файл</button>
       <button class="ov-btn" onclick="document.getElementById('bk-file').click()">Відновити з файлу</button>
       <input type="file" id="bk-file" accept="application/json,.json" hidden onchange="importProfile(event)">
     </div>
@@ -2727,7 +2770,7 @@ settings.elo=Math.max(200,Math.min(3200,Math.round(settings.elo/200)*200));
 settings.time=tcInfo(settings.time).k;   // old builds stored a number of minutes
 const ELO=(()=>{let d={};try{d=JSON.parse(localStorage.getItem('pc41_elo')||'{}')}catch(e){}
   return {elo:Math.max(0,Math.min(3500,+d.elo||0)),hist:Array.isArray(d.hist)?d.hist.slice(-200):[]}})();
-function saveElo(){try{localStorage.setItem('pc41_elo',JSON.stringify(ELO))}catch(e){}}
+function saveElo(){try{localStorage.setItem('pc41_elo',JSON.stringify(ELO))}catch(e){} accSyncSoon()}
 
 // ================================================================
 //  v5.1: rating server (client side), reconnect, saved games, share links, backup
@@ -2777,12 +2820,12 @@ async function svInit(){
   if(!SV_API) return;
   try{await svApi('/ping');svOk=true}catch(e){svOk=false;return}
   document.getElementById('btn-lb').hidden=false;
-  if(!SV) svEnsure().catch(()=>{}); else svRefresh();
+  if(!SV) svEnsure().catch(()=>{}); else { svRefresh(); if(SV.login&&!SV.expired) setTimeout(()=>accSync(false),900) }
 }
 async function svRefresh(){
-  if(!svOk||!SV) return;
-  try{const r=await svApi('/me',{uid:SV.uid,secret:SV.secret,nick:myNickRaw(),ai:ELO.elo,hide:settings.lbHide?1:0});SV.elo=r.elo;SV.rank=r.rank;SV.nick=r.nick;svSave();updateEloCard()}
-  catch(e){if(e.status===401){SV=null;svSave();updateEloCard()}}
+  if(!svOk||!SV||SV.expired) return;
+  try{const r=await svApi('/me',{uid:SV.uid,secret:SV.secret,nick:myNickRaw(),ai:ELO.elo,hide:settings.lbHide?1:0});SV.elo=r.elo;SV.rank=r.rank;SV.nick=r.nick;SV.login=r.login||'';svSave();updateEloCard()}
+  catch(e){if(e.status===401){ if(SV.login) accExpired(); else {SV=null;svSave();updateEloCard()} }}
 }
 async function svEnsure(){
   if(!svOk) return null; if(SV) return SV;
@@ -2792,7 +2835,7 @@ async function svEnsure(){
 }
 function svStartGame(){   // both players tell the server about the game; the server answers with the real ratings
   onlineSrv=false;
-  if(!svOk||!SV||!oppUid||!oppSv||!curGid) return;
+  if(!svOk||!SV||SV.expired||!oppUid||!oppSv||!curGid) return;
   const g0=curGid;
   svApi('/start',{uid:SV.uid,secret:SV.secret,gid:g0,opp:oppUid,color:myColor,tc:gameTc,tcp:tcInfo(gameTc).p}).then(r=>{
     if(g0!==curGid||!online) return;
@@ -2905,6 +2948,7 @@ function rcFail(){
 const GAMES_KEY='pc_games', GAMES_MAX=30;
 function gamesGet(){try{const a=JSON.parse(localStorage.getItem(GAMES_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 function gamesPut(a){
+  accSyncSoon();
   a=a.slice(0,GAMES_MAX);
   for(const n of [GAMES_MAX,15,6]){try{localStorage.setItem(GAMES_KEY,JSON.stringify(a.slice(0,n)));return}catch(e){}}
 }
@@ -2982,13 +3026,7 @@ function openGames(){
   document.getElementById('ov-games').classList.add('on');
 }
 
-// ---- backup of the profile to a file and back
-function exportProfile(){
-  const data={app:'pervisni-chess',v:1,t:Date.now(),elo:ELO,settings,games:gamesGet(),srv:SV,uid:MYUID};
-  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
-  a.download='pervisni-shakhy-profile-'+new Date().toISOString().slice(0,10)+'.json'; document.body.appendChild(a); a.click();
-  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},600); toast('Файл збережено');
-}
+// ---- restoring a profile from a backup file (creating new backup files is no longer offered)
 function importProfile(ev){
   const f=ev.target.files&&ev.target.files[0]; ev.target.value=''; if(!f) return;
   const rd=new FileReader(); rd.onerror=()=>toast('Не вдалося прочитати файл');
@@ -3805,11 +3843,219 @@ function setUi(v){
   document.documentElement.setAttribute('data-ui',v);
   settings.ui=v; save(); markUi();
 }
-function openSettings(){markUi();document.getElementById('ov-set').classList.add('on')}
+function openSettings(){markUi();accRender();document.getElementById('ov-set').classList.add('on')}
 
 // iOS Safari: pinch and double-tap zoom are cancelled on the game page
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 document.addEventListener('dblclick',e=>{ if(e.target.closest&&e.target.closest('button,.cell,.rep-btn,select,label,.coord-f')) e.preventDefault() },{passive:false});
+
+// ================================================================
+//  v5.1.1: accounts (login + password). One account can be used from several devices; the rating against bots,
+//  its history and the saved games are merged and synchronised through the server.
+// ================================================================
+var accMode='login', accSyncing=false, accApplying=false, accSyncTimer=0, accSyncT=0;     // var: saveElo()/gamesPut() may run before this line
+function accLinked(){return !!(SV&&SV.login)}
+
+// the key sent to the server is derived from the password in the browser; the password itself never leaves the device
+async function accKey(login,pass){
+  if(!(window.crypto&&crypto.subtle)) throw new Error('Для входу потрібне захищене з’єднання (https)');
+  const enc=new TextEncoder();
+  const km=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('pervisni-chess:'+login),iterations:150000},km,256);
+  return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+function accSyncText(){
+  const t=+(localStorage.getItem('pc_sync_t')||0);
+  return t?('Синхронізовано о '+new Date(t).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})):'Ще не синхронізовано';
+}
+function accRender(){
+  const box=document.getElementById('acc-box'); if(!box) return;
+  box.textContent='';
+  const add=(txt,cls)=>{const p=document.createElement('p');p.className='acc-info '+(cls||'');p.textContent=txt;box.appendChild(p)};
+  const btn=(txt,fn,cls)=>{const b=document.createElement('button');b.type='button';b.className='ov-btn '+(cls||'ov-sec');b.textContent=txt;b.onclick=fn;return b};
+  const row=document.createElement('div'); row.className='ov-btns acc-btns';
+  if(!svOk&&!SV){add('Сервер акаунтів зараз недоступний. Спробуйте пізніше.');return}
+  if(accLinked()&&SV.expired){
+    add(`Сесію акаунта «${SV.login}» завершено (змінено пароль або вихід з іншого пристрою). Увійдіть знову.`);
+    row.append(btn('Увійти',()=>accOpen('login',SV.login),'ov-pri'));
+  } else if(accLinked()){
+    add('Ви увійшли як '+SV.login,'acc-strong'); add(accSyncText(),'acc-small');
+    row.append(btn('Синхронізувати',accSyncClick),btn('Змінити пароль',()=>accOpen('passwd')),btn('Вийти',accLogout,'ov-danger'));
+  } else {
+    add('Гостьовий акаунт. Створіть логін і пароль, щоб грати з різних пристроїв: рейтинг, історія та збережені партії підуть за вами.');
+    row.append(btn('Створити логін',()=>accOpen('signup'),'ov-pri'),btn('Увійти',()=>accOpen('login')));
+  }
+  box.appendChild(row);
+}
+
+function accOpen(mode,login){
+  accMode=mode;
+  const C={
+    login:{t:'Вхід',go:'Увійти',alt:'Забули пароль?',show:['login','pass'],ph:{pass:'Пароль'},note:(SV&&!SV.login)?'Увійшовши, ви перейдете на інший акаунт. Рейтинг проти ШІ та збережені партії з цього пристрою приєднаються до нього, а онлайн-рейтинг теперішнього гостьового акаунта не переноситься.':''},
+    signup:{t:'Створення логіна',go:'Створити',alt:'Уже є акаунт? Увійти',show:['login','pass','pass2'],ph:{pass:'Пароль (від 6 символів)',pass2:'Повторіть пароль'},note:'Логін і пароль буде прив’язано до вашого поточного акаунта: онлайн-рейтинг збережеться.'},
+    recover:{t:'Відновлення доступу',go:'Змінити пароль',alt:'Назад до входу',show:['login','code','pass','pass2'],ph:{pass:'Новий пароль (від 6 символів)',pass2:'Повторіть новий пароль'},note:'Введіть логін, код відновлення, який ви отримали при створенні логіна, і новий пароль. Усі пристрої, де ви були в акаунті, буде вилогінено.'},
+    passwd:{t:'Зміна пароля',go:'Змінити',alt:'',show:['pass','pass2'],ph:{pass:'Поточний пароль',pass2:'Новий пароль (від 6 символів)'},note:'Після зміни пароля на інших пристроях потрібно буде увійти знову.'}
+  }[mode];
+  document.getElementById('acc-title').textContent=C.t;
+  document.getElementById('acc-note').textContent=C.note; document.getElementById('acc-note').style.display=C.note?'':'none';
+  document.getElementById('acc-go').textContent=C.go;
+  const alt=document.getElementById('acc-alt'); alt.textContent=C.alt; alt.style.display=C.alt?'':'none';
+  const f={login:'acc-login',code:'acc-code',pass:'acc-pass',pass2:'acc-pass2'};
+  for(const k in f) document.getElementById(f[k]).style.display=C.show.includes(k)?'':'none';
+  document.getElementById('acc-pass').placeholder=C.ph.pass||'Пароль';
+  document.getElementById('acc-pass2').placeholder=C.ph.pass2||'';
+  document.getElementById('acc-pass').autocomplete=mode==='login'||mode==='passwd'?'current-password':'new-password';
+  ['acc-pass','acc-pass2','acc-code'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('acc-login').value=login||(mode==='login'&&SV&&SV.login)||'';
+  document.getElementById('acc-err').textContent='';
+  document.getElementById('ov-acc').classList.add('on');
+  setTimeout(()=>{const first=C.show[0]==='login'?'acc-login':'acc-pass'; const e=document.getElementById(first); if(e) e.focus()},80);
+}
+function accAlt(){ accOpen(accMode==='login'?'recover':'login', document.getElementById('acc-login').value) }
+
+function showRecovery(code){
+  document.getElementById('rec-code').textContent=code;
+  document.getElementById('ov-rec').classList.add('on');
+}
+function recCopy(){
+  const t=document.getElementById('rec-code').textContent;
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Код скопійовано')).catch(()=>{
+    const r=document.createRange(); r.selectNodeContents(document.getElementById('rec-code')); const sl=getSelection(); sl.removeAllRanges(); sl.addRange(r); toast('Виділіть і скопіюйте код');
+  });
+}
+
+function accSetSession(r){           // this device now belongs to the account
+  SV={uid:r.uid,secret:r.secret,nick:r.nick,elo:r.elo,login:r.login};
+  svSave();
+  settings.nick=r.nick||''; save();
+  ['menu-nick','on-nick'].forEach(id=>{const e=document.getElementById(id); if(e) e.value=settings.nick});
+  updateEloCard();
+}
+async function accSubmit(ev){
+  ev.preventDefault();
+  const err=document.getElementById('acc-err'), go=document.getElementById('acc-go'), label=go.textContent;
+  const fail=t=>{err.textContent=t};
+  err.textContent='';
+  const login=document.getElementById('acc-login').value.trim().toLowerCase();
+  const p1=document.getElementById('acc-pass').value, p2=document.getElementById('acc-pass2').value, code=document.getElementById('acc-code').value.trim();
+  if(accMode!=='passwd'&&!/^[a-z0-9_.-]{3,20}$/.test(login)) return fail('Логін: 3–20 символів, лише латиниця, цифри та _ . -');
+  if(accMode==='login'&&!p1) return fail('Введіть пароль');
+  if((accMode==='signup'||accMode==='recover')&&p1.length<6) return fail('Пароль має містити щонайменше 6 символів');
+  if((accMode==='signup'||accMode==='recover')&&p1!==p2) return fail('Паролі не збігаються');
+  if(accMode==='recover'&&code.replace(/[^A-Za-z0-9]/g,'').length<20) return fail('Введіть код відновлення повністю');
+  if(accMode==='passwd'){ if(!p1) return fail('Введіть поточний пароль'); if(p2.length<6) return fail('Новий пароль: щонайменше 6 символів'); if(p1===p2) return fail('Новий пароль збігається зі старим'); }
+  go.disabled=true; go.textContent='Зачекайте…';
+  try{
+    if(!svOk) throw new Error('Сервер недоступний. Спробуйте пізніше.');
+    if(accMode==='signup'){
+      await svEnsure(); if(!SV) throw new Error('Не вдалося створити акаунт на сервері');
+      const pk=await accKey(login,p1);
+      const r=await svApi('/acc/signup',{uid:SV.uid,secret:SV.secret,login,pk});
+      SV.login=r.login; SV.expired=false; svSave();
+      closeOv('ov-acc'); showRecovery(r.recovery); accRender(); accSync(true);
+    } else if(accMode==='login'){
+      const pk=await accKey(login,p1);
+      const r=await svApi('/acc/login',{login,pk});
+      accSetSession(r); closeOv('ov-acc');
+      await accSync(true); svRefresh(); accRender(); toast('Ви увійшли як '+r.login);
+    } else if(accMode==='recover'){
+      const npk=await accKey(login,p1);
+      const r=await svApi('/acc/recover',{login,code,npk});
+      accSetSession(r); closeOv('ov-acc'); showRecovery(r.recovery);
+      await accSync(true); svRefresh(); accRender();
+    } else if(accMode==='passwd'){
+      const pk=await accKey(SV.login,p1), npk=await accKey(SV.login,p2);
+      const r=await svApi('/acc/passwd',{uid:SV.uid,secret:SV.secret,pk,npk});
+      SV.secret=r.secret; svSave(); closeOv('ov-acc'); toast('Пароль змінено');
+    }
+  }catch(e){ fail(e&&e.message?e.message:'Помилка') }
+  finally{ go.disabled=false; go.textContent=label }
+}
+function accExpired(){
+  if(!SV) return; SV.expired=true; svSave(); accRender(); toast('Сесію завершено: увійдіть в акаунт знову');
+}
+
+// ---- synchronisation: the two copies are MERGED (nothing is overwritten), then the result is stored on both sides
+function accMerge(L,R){
+  let elo=L.elo;
+  const rE=R&&R.elo&&Array.isArray(R.elo.hist)&&typeof R.elo.elo==='number'?R.elo:null;
+  if(rE){
+    // elo = base + sum of the changes in the history; the side whose history reaches back further owns the base
+    const info=E=>({base:E.elo-E.hist.reduce((a,x)=>a+(+x.d||0),0),baseT:E.hist.length?E.hist[0].t:Infinity});
+    const a=info(L.elo), b=info(rE), key=x=>x.t+'|'+(x.opp||'')+'|'+x.d, map=new Map();
+    [...L.elo.hist,...rE.hist].forEach(x=>{ if(x&&typeof x==='object'&&isFinite(x.t)&&isFinite(x.d)&&!map.has(key(x))) map.set(key(x),x) });
+    let hist=[...map.values()].sort((p,q)=>p.t-q.t), total;
+    if(!isFinite(a.baseT)&&!isFinite(b.baseT)) total=Math.max(L.elo.elo,rE.elo);
+    else total=(a.baseT<=b.baseT?a:b).base+hist.reduce((s,x)=>s+(+x.d||0),0);
+    elo={elo:Math.max(0,Math.min(3500,Math.round(total))),hist:hist.slice(-200)};
+  }
+  const gm=new Map();
+  [...(R&&Array.isArray(R.games)?R.games:[]),...L.games].forEach(g=>{
+    if(!g||typeof g.id!=='string') return;
+    const o=gm.get(g.id); if(!o||(g.an&&!o.an)) gm.set(g.id,g);
+  });
+  const games=[...gm.values()].sort((p,q)=>(q.t||0)-(p.t||0)).slice(0,GAMES_MAX);
+  return {elo,games};
+}
+function accBuild(m){                 // JSON for the server, trimmed to ~1.2 MB (analysis of the oldest games goes first)
+  const size=s=>new Blob([s]).size, MAX=1200000;
+  let games=m.games, str=JSON.stringify({v:1,elo:m.elo,games});
+  if(size(str)>MAX){
+    games=games.map(g=>Object.assign({},g));
+    for(let i=games.length-1;i>=0&&size(str)>MAX;i--){ if(games[i].an){games[i].an=null; str=JSON.stringify({v:1,elo:m.elo,games})} }
+    while(size(str)>MAX&&games.length>1){games.pop(); str=JSON.stringify({v:1,elo:m.elo,games})}
+  }
+  return str;
+}
+async function accSync(force){
+  if(!accLinked()||SV.expired||!svOk||accSyncing) return false;
+  accSyncing=true; accSyncT=Date.now();
+  try{
+    const r=await svApi('/acc/pull',{uid:SV.uid,secret:SV.secret});
+    let remote=null; if(r.data){try{remote=JSON.parse(r.data)}catch(e){}}
+    const merged=accMerge({elo:{elo:ELO.elo,hist:ELO.hist},games:gamesGet()},remote);
+    accApplying=true;
+    try{ ELO.elo=merged.elo.elo; ELO.hist=merged.elo.hist; saveElo(); gamesPut(merged.games); updateEloCard() } finally{accApplying=false}
+    const out=accBuild(merged);
+    if(out!==r.data) await svApi('/acc/push',{uid:SV.uid,secret:SV.secret,data:out});
+    try{localStorage.setItem('pc_sync_t',String(Date.now()))}catch(e){}
+    accRender(); svRefresh();
+    return true;
+  }catch(e){ if(e&&e.status===401) accExpired(); return false }
+  finally{accSyncing=false}
+}
+function accSyncSoon(){
+  if(accApplying||!accLinked()||(SV&&SV.expired)) return;
+  clearTimeout(accSyncTimer); accSyncTimer=setTimeout(()=>accSync(false),4000);
+}
+async function accSyncClick(){
+  toast('Синхронізуємо…');
+  const ok=await accSync(true); toast(ok?'Синхронізовано':'Не вдалося синхронізувати');
+}
+document.addEventListener('visibilitychange',()=>{
+  if(!accLinked()) return;
+  if(document.hidden) accSync(false);
+  else if(Date.now()-accSyncT>60000) accSync(false);
+});
+
+async function accLogout(){
+  if(!accLinked()) return;
+  if(!confirm('Вийти з акаунта? Дані на цьому пристрої буде очищено, вони залишаться на сервері й повернуться після входу.')) return;
+  const ok=await accSync(true);
+  if(!ok&&!confirm('Не вдалося зберегти останні зміни на сервері. Усе одно вийти? Незбережене пропаде.')) return;
+  try{await svApi('/acc/logout',{uid:SV.uid,secret:SV.secret})}catch(e){}
+  accApplying=true;
+  try{
+    ELO.elo=0; ELO.hist=[]; saveElo(); gamesPut([]);
+    settings.nick=''; save();
+    ['menu-nick','on-nick'].forEach(id=>{const e=document.getElementById(id); if(e) e.value=''});
+    updateEloCard();
+  } finally{accApplying=false}
+  SV=null; svSave(); try{localStorage.removeItem('pc_sync_t')}catch(e){}
+  accRender(); toast('Ви вийшли з акаунта');
+  if(svOk) svEnsure().catch(()=>{});          // a fresh guest account for this device
+}
 </script>
 </body>
 </html>
