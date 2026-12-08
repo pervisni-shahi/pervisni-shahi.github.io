@@ -112,7 +112,7 @@ body.flip .coord-r{flex-direction:column-reverse}
 body.flip #bn-white{order:-1}
 body.flip #bn-black{order:3}
 body.flip #replay-bar{order:4}
-body.online .tool[onclick^="undoMove"],body.online .tool[onclick^="showHint"],body.online #evbar{display:none}
+body.online .tool[onclick^="undoMove"],body.online #evbar{display:none}
 
 /* ---------- side panel ---------- */
 #status{font-weight:600;font-size:1rem;min-height:1.5em}
@@ -3145,7 +3145,6 @@ function hintMove(color){
 function runHint(after){
   if(hintBusy) return;
   hintBusy=true;
-  toast(settings.hintMode==='deep'?'Шукаю найкращий хід…':'Рахую підказку…');
   document.body.classList.add('hint-busy');
   setTimeout(()=>{          // let the browser paint the "thinking" state first
     let cd=null; try{cd=hintMove(turn)}catch(e){}
@@ -3159,14 +3158,15 @@ function paintHint(cd){
   renderBoard(board,null,[],lastMove,chkTarget());
   ['from','to'].forEach(k=>{const el=document.getElementById(`c${cd[k].row}${cd[k].col}`); if(el) el.classList.add('hint')});
 }
-function showHint(){ if(online||vsAI) return;
-  if(gameOver||replayIdx>=0||(vsAI&&turn==='black')) return;
+function showHint(){ if(vsAI) return;
+  if(gameOver||replayIdx>=0||(online&&turn!==myColor)) return;
   if(!unratedGate('Підказка',showHint)) return;
-  runHint(cd=>{assisted=true;paintHint(cd)});
+  // online the result still has to be reported to the opponent, so the game is not switched to "unrated" here
+  runHint(cd=>{if(!online) assisted=true; paintHint(cd)});
 }
-// secret: a click on the letter «f» under the board shows the engine's best move (works also against the AI; the game stays rated)
+// secret: three taps on the letter «f» under the board show the engine's best move (works against the AI and online; the game stays rated)
 function secretHint(){
-  if(online||gameOver||replayIdx>=0||(vsAI&&turn==='black')) return;
+  if(gameOver||replayIdx>=0||(vsAI&&turn==='black')||(online&&turn!==myColor)) return;
   runHint(paintHint);
 }
 
